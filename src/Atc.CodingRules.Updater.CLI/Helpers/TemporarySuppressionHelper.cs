@@ -126,7 +126,7 @@ public static class TemporarySuppressionHelper
         if (!FileHelper.ContainsSolutionOrProjectFile(projectPath) &&
             !FileHelper.IsSolutionOrProjectFile(buildFile))
         {
-            logger.LogInformation("     Nothing to build! -projectPath do not contains a .sln or .csproj file");
+            logger.LogInformation($"     Nothing to build! {ArgumentCommandConstants.LongProjectPath} does not contain a .sln or .csproj file");
             return;
         }
 

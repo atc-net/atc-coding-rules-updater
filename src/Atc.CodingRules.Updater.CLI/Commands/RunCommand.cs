@@ -112,11 +112,11 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
     {
         var placeholders = new[]
         {
-            ("OrganizationName", "insert organization name here", settings.OrganizationName, "Organization name"),
-            ("RepositoryName", "insert repository name here", settings.RepositoryName, "Repository name"),
+            ("OrganizationName", "insert organization name here", settings.OrganizationName, "Organization name", ArgumentCommandConstants.LongOrganizationName),
+            ("RepositoryName", "insert repository name here", settings.RepositoryName, "Repository name", ArgumentCommandConstants.LongRepositoryName),
         };
 
-        foreach (var (element, placeholder, flag, prompt) in placeholders)
+        foreach (var (element, placeholder, flag, prompt, option) in placeholders)
         {
             if (!DirectoryBuildPropsHelper.HasFileInsertPlaceholderElement(projectPath, element, placeholder))
             {
@@ -132,7 +132,7 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
             else if (jsonOutput)
             {
                 // Prompting would hang a CI job waiting on stdin.
-                WriteJson(new { Error = $"{element} is not set and cannot be prompted for in --json mode. Pass --{char.ToLowerInvariant(element[0])}{element[1..]}." });
+                WriteJson(new { Error = $"{option} is not set and cannot be prompted for in {ArgumentCommandConstants.LongOutputJson} mode." });
                 return ConsoleExitStatusCodes.Failure;
             }
             else
