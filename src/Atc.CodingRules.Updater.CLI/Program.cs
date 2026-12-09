@@ -269,7 +269,12 @@ public static class Program
         return CliUpdateCheckHelper.CheckForUpdatesAsync(args, CreateUpdateCheckOptions());
     }
 
-    private static string GetDisplayVersion()
+    /// <summary>
+    /// The version of the running tool as the banner and <c>--version</c> show it: the informational version
+    /// without the <c>+</c> build metadata.
+    /// </summary>
+    /// <returns>The version, or <c>dev</c> when the assembly has no informational version.</returns>
+    internal static string GetDisplayVersion()
         => typeof(Program).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
             ?.InformationalVersion.Split('+')[0] ?? "dev";

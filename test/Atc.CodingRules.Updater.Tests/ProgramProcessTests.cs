@@ -53,6 +53,22 @@ public sealed class ProgramProcessTests
         output.Should().NotMatchRegex("[⠀-⣿]");
     }
 
+    [Theory]
+    [InlineData("--version")]
+    [InlineData("-v")]
+    public async Task Version_PrintsOnlyTheVersion(string option)
+    {
+        // Arrange
+        using var workspace = new TestWorkspace();
+
+        // Act
+        var (exitCode, output) = await RunCli(workspace, option);
+
+        // Assert
+        exitCode.Should().Be(0, output);
+        output.Trim().Should().Be(Program.GetDisplayVersion()).And.MatchRegex(@"^\d+\.\d+\.\d+");
+    }
+
     [Fact]
     public async Task SanityCheck_AcceptsTheReleasedCamelCaseOptionNames()
     {
