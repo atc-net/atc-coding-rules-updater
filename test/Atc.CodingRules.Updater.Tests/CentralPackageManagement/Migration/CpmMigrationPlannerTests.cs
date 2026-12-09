@@ -236,6 +236,7 @@ public sealed class CpmMigrationPlannerTests
 
         var packagesProps = PackageItemParser.Parse(actual.FileChanges[Path.Combine(workspace.Root.FullName, PackagesPropsFileName)])!;
         var declared = packagesProps.Select(x => x.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         foreach (var (_, content) in actual.FileChanges.Where(x => !x.Key.EndsWith(PackagesPropsFileName, StringComparison.Ordinal)))
         {
             foreach (var reference in PackageItemParser.Parse(content)!.Where(x => x.ItemType == PackageItemType.PackageReference))

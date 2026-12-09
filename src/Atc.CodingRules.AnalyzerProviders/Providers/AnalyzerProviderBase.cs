@@ -177,6 +177,7 @@ public abstract class AnalyzerProviderBase : IAnalyzerProvider
 
         var url = GitRawAtcAnalyzerProviderBaseRulesBasePath + data.Name + ".json";
         var displayName = url.Replace(Constants.GitRawContentUrl, Constants.GitHubPrefix, StringComparison.Ordinal);
+
         try
         {
             var rawGitData = HttpClientHelper.GetAsString(

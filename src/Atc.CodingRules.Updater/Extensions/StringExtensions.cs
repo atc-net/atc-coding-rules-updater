@@ -32,6 +32,7 @@ public static class StringExtensions
         this string value)
     {
         var data = new Collection<KeyValueItem>();
+
         foreach (var item in GetKeyValues(value)
                      .Where(x => x.Key.StartsWith("dotnet_diagnostic.", StringComparison.Ordinal) &&
                                  x.Key.Contains(".severity", StringComparison.Ordinal)))

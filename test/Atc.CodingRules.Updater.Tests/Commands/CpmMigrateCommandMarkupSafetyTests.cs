@@ -91,6 +91,7 @@ public sealed class CpmMigrateCommandMarkupSafetyTests
             TestContext.Current.CancellationToken);
 
         logger.Entries.Should().NotBeEmpty();
+
         foreach (var message in logger.Entries.Select(x => x.Message))
         {
             // Constructing a Markup is what the console sink does; it throws on a malformed tag.

@@ -79,10 +79,12 @@ public static class ProjectSanityCheckHelper
         foreach (var group in errorGroups)
         {
             var header = group.First().Message;
+
             if (throwIf)
             {
                 var sb = new StringBuilder();
                 sb.AppendLine(header);
+
                 foreach (var diagnostic in group.Where(d => d.FilePath is not null))
                 {
                     sb.AppendLine(5, diagnostic.FilePath!);
@@ -92,6 +94,7 @@ public static class ProjectSanityCheckHelper
             }
 
             logger.LogWarning(header);
+
             foreach (var diagnostic in group.Where(d => d.FilePath is not null))
             {
                 logger.LogWarning($"     {diagnostic.FilePath}");
@@ -166,6 +169,7 @@ public static class ProjectSanityCheckHelper
         }
 
         var header = $"EnableNETAnalyzers in .csproj causes build errors when /Directory.Build.Props has projectTarget '{projectTarget}', please remove the element from the following files:";
+
         foreach (var file in foundFiles)
         {
             diagnostics.Add(new SanityCheckDiagnostic(
@@ -204,6 +208,7 @@ public static class ProjectSanityCheckHelper
         }
 
         var header = $"TargetFramework '{targetFramework}' in .csproj can causes build errors when /Directory.Build.Props has ImplicitUsings enabled, please manually upgrade the following files:";
+
         foreach (var file in foundFiles)
         {
             diagnostics.Add(new SanityCheckDiagnostic(

@@ -36,6 +36,7 @@ public class AnalyzerProviderCollector
         var results = await Task.WhenAll(tasks);
 
         var data = new Collection<AnalyzerProviderBaseRuleData>();
+
         foreach (var result in results)
         {
             data.Add(result);

@@ -24,6 +24,7 @@ public class ProjectBaseCommandSettings : BaseCommandSettings
     internal string GetOptionsPath()
     {
         var optionsPath = string.Empty;
+
         if (OptionsPath is not null && OptionsPath.IsSet)
         {
             optionsPath = OptionsPath.Value;

@@ -263,6 +263,7 @@ public static class EditorConfigHelper
         lines.Add("# 'Custom - Code Analyzers Rules' section.");
         lines.Add(SectionDivider);
         lines.Add("[*.cs]");
+
         foreach (var (analyzerName, suppressionLines) in suppressionLinesPrAnalyzer)
         {
             lines.Add($"{Environment.NewLine}# {analyzerName}");
@@ -355,6 +356,7 @@ public static class EditorConfigHelper
     {
         var sbNewContentFile = new StringBuilder();
         sbNewContentFile.Append(contentGitBasePart);
+
         if (contentFileCustomParts.Count > 0)
         {
             sbNewContentFile.AppendLine();
@@ -367,6 +369,7 @@ public static class EditorConfigHelper
             sbNewContentFile.AppendLine(SectionDivider);
             sbNewContentFile.AppendLine(CustomSectionHeaderPrefix + header);
             sbNewContentFile.AppendLine(SectionDivider);
+
             foreach (var line in lines)
             {
                 sbNewContentFile.AppendLine(line);
@@ -385,6 +388,7 @@ public static class EditorConfigHelper
         var lines = content.Split(FileHelper.LineBreaks, StringSplitOptions.None);
 
         var sb = new StringBuilder();
+
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i];
@@ -417,6 +421,7 @@ public static class EditorConfigHelper
 
         var workingOnCustomHeader = string.Empty;
         var workingOnCustomLines = new List<string>();
+
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i];
@@ -481,6 +486,7 @@ public static class EditorConfigHelper
         var foundHeader = false;
         var foundSectionDividerStart = false;
         var foundSectionDividerEnd = false;
+
         foreach (var line in lines)
         {
             switch (foundHeader)

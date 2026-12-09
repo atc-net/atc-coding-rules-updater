@@ -105,6 +105,7 @@ public sealed class SuppressionHeaderTests
         Func<Task<T>> action)
     {
         var original = CultureInfo.CurrentCulture;
+
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo(culture);

@@ -115,6 +115,7 @@ public sealed class CpmMigrationExecutorIntegrationTests
         workspace.WriteFile("src/B/B.csproj", Project("Newtonsoft.Json", "13.0.1"));
 
         var projects = new List<string> { "src/A/A.csproj", "src/B/B.csproj" };
+
         if (withIsolatedProject)
         {
             // Its own Directory.Build.props stops the root one from being imported, so it has no

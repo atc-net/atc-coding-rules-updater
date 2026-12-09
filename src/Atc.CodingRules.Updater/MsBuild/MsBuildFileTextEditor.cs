@@ -189,6 +189,7 @@ public static class MsBuildFileTextEditor
 
         var comment = new StringBuilder();
         comment.Append(indent).Append("<!--").Append(newLine);
+
         foreach (var line in commentLines)
         {
             comment.Append(indent).Append(unit).Append(line).Append(newLine);
@@ -228,6 +229,7 @@ public static class MsBuildFileTextEditor
             if (string.IsNullOrWhiteSpace(closeIndent))
             {
                 var lines = new StringBuilder();
+
                 foreach (var item in itemElements)
                 {
                     lines.Append(closeIndent).Append(unit).Append(item).Append(newLine);
@@ -245,6 +247,7 @@ public static class MsBuildFileTextEditor
 
         var block = new StringBuilder();
         block.Append(unit).Append("<ItemGroup Label=\"").Append(groupLabel).Append("\">").Append(newLine);
+
         foreach (var item in itemElements)
         {
             block.Append(unit).Append(unit).Append(item).Append(newLine);
@@ -275,6 +278,7 @@ public static class MsBuildFileTextEditor
             RegexTimeout);
 
         var index = LineOffset(content, item.LineNumber);
+
         while (true)
         {
             var start = IndexOfStartTag(content, name, index);
@@ -303,6 +307,7 @@ public static class MsBuildFileTextEditor
             RegexTimeout);
 
         var index = 0;
+
         while (true)
         {
             var start = IndexOfStartTag(content, "ItemGroup", index);
@@ -327,6 +332,7 @@ public static class MsBuildFileTextEditor
         int fromIndex)
     {
         var index = fromIndex;
+
         while (true)
         {
             index = content.IndexOf("<" + name, index, StringComparison.Ordinal);
@@ -366,9 +372,11 @@ public static class MsBuildFileTextEditor
         int start)
     {
         char? quote = null;
+
         for (var i = start; i < content.Length; i++)
         {
             var c = content[i];
+
             if (quote is not null)
             {
                 if (c == quote)
@@ -394,6 +402,7 @@ public static class MsBuildFileTextEditor
         int lineNumber)
     {
         var offset = 0;
+
         for (var line = 1; line < lineNumber; line++)
         {
             var next = content.IndexOf('\n', offset);

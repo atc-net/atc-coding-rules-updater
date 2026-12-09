@@ -58,6 +58,7 @@ public partial class StyleCopAnalyzersProvider : AnalyzerProviderBase
         };
 
         using var httpClient = new HttpClient();
+
         foreach (var rulePath in ruleFiles)
         {
             var rules = await GetRulesFromMarkdown(
@@ -92,6 +93,7 @@ public partial class StyleCopAnalyzersProvider : AnalyzerProviderBase
         var baseUrl = "/DotNetAnalyzers/StyleCopAnalyzers/blob/master/documentation/";
 
         var rules = new List<Rule>();
+
         foreach (var row in tableRows)
         {
             var columns = row.Split('|', StringSplitOptions.TrimEntries);
@@ -144,6 +146,7 @@ public partial class StyleCopAnalyzersProvider : AnalyzerProviderBase
             if (trimmedLine.Contains('|', StringComparison.Ordinal))
             {
                 inTable = true;
+
                 if (!trimmedLine.Contains("---", StringComparison.Ordinal) &&
                     !trimmedLine.Contains("Identifier", StringComparison.OrdinalIgnoreCase))
                 {

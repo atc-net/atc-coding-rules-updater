@@ -432,6 +432,7 @@ public static class DirectoryBuildPropsHelper
         string content)
     {
         XDocument document;
+
         try
         {
             document = XDocument.Parse(content);
@@ -502,6 +503,7 @@ public static class DirectoryBuildPropsHelper
                 StringComparison.Ordinal);
 
             var logMessage = $"{AppEmojisConstants.PackageReference}   PackageReference {item.PackageId} @ {item.Version} => {item.NewestVersion}";
+
             switch (logCategoryType)
             {
                 case LogCategoryType.Debug:

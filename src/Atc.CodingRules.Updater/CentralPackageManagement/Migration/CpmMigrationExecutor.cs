@@ -62,6 +62,7 @@ public static class CpmMigrationExecutor
         }
 
         RestoreSnapshot? baseline = null;
+
         if (!options.SkipRestoreVerification)
         {
             logger.LogInformation("Restoring before the migration to record a baseline");
@@ -211,6 +212,7 @@ public static class CpmMigrationExecutor
     private static Dictionary<string, byte[]?> WriteFiles(CpmMigrationPlan plan)
     {
         var backup = new Dictionary<string, byte[]?>(StringComparer.Ordinal);
+
         foreach (var path in plan.FileChanges.Keys)
         {
             backup[path] = File.Exists(path) ? File.ReadAllBytes(path) : null;

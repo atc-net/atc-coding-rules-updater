@@ -116,6 +116,7 @@ public static class Program
         }
 
         var newArgs = new List<string>();
+
         foreach (var s in args)
         {
             if (".".Equals(s, StringComparison.Ordinal))

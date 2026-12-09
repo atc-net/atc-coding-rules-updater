@@ -58,6 +58,7 @@ public static class FileHelper
         {
             var fileContent = File.ReadAllText(file);
             var searchText = $"<{elementName}";
+
             if (elementValue is not null)
             {
                 searchText = $"<{elementName}>{elementValue}</{elementName}>";
@@ -100,6 +101,7 @@ public static class FileHelper
         string content)
     {
         var hasByteOrderMark = false;
+
         if (File.Exists(path))
         {
             using var stream = File.OpenRead(path);

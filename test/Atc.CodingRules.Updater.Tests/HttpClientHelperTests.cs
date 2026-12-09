@@ -32,6 +32,7 @@ public sealed class HttpClientHelperTests
 
         // Every URL is already cached, so these must not log a download.
         using var afterLogger = testOutput.BuildLogger(LogLevel.Trace);
+
         foreach (var url in urls)
         {
             HttpClientHelper.GetAsString(afterLogger, url, displayName: url, TestContext.Current.CancellationToken)

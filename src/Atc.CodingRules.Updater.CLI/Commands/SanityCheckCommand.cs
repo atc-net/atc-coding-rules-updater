@@ -2,7 +2,7 @@ namespace Atc.CodingRules.Updater.CLI.Commands;
 
 public class SanityCheckCommand(ILogger<SanityCheckCommand> logger) : AsyncCommand<SanityCheckCommandSettings>
 {
-    protected override Task<int> ExecuteAsync(
+    public override Task<int> ExecuteAsync(
         CommandContext context,
         SanityCheckCommandSettings settings,
         CancellationToken cancellationToken)
@@ -31,6 +31,7 @@ public class SanityCheckCommand(ILogger<SanityCheckCommand> logger) : AsyncComma
         var options = await GetOptionsFromFileAndUserArguments(settings, projectPath, cancellationToken);
 
         IReadOnlyList<SanityCheckDiagnostic> diagnostics;
+
         try
         {
             diagnostics = jsonOutput

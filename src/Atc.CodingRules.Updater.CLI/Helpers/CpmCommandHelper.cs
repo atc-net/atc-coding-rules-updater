@@ -19,6 +19,7 @@ public static class CpmCommandHelper
 
         var jsonOutput = settings.OutputJson.GetValueOrDefault();
         var runLogger = jsonOutput ? NullLogger.Instance : logger;
+
         if (!jsonOutput)
         {
             ConsoleHelper.WriteHeader();
@@ -104,6 +105,7 @@ public static class CpmCommandHelper
         CpmMigrationResult result)
     {
         var plan = result.Plan;
+
         switch (result.Outcome)
         {
             case CpmMigrationOutcome.AlreadyMigrated:
@@ -114,6 +116,7 @@ public static class CpmCommandHelper
                 return;
             case CpmMigrationOutcome.Blocked:
                 logger.LogError($"{EmojisConstants.Error} The migration cannot start - fix the following first:");
+
                 foreach (var blocker in plan.Blockers)
                 {
                     var location = blocker.FilePath is null ? string.Empty : $" ({blocker.FilePath})";
@@ -125,6 +128,7 @@ public static class CpmCommandHelper
 
         var globals = plan.Packages.Count(x => x.ItemType == PackageItemType.GlobalPackageReference);
         logger.LogInformation($"{AppEmojisConstants.PackageReference}   {plan.Packages.Count - globals} PackageVersion and {globals} GlobalPackageReference entries in {CentralPackageManagementHelper.PackagesPropsFileName}");
+
         foreach (var file in plan.FileChanges.Keys.Order(StringComparer.Ordinal))
         {
             logger.LogInformation($"     {Markup.Escape(Path.GetRelativePath(projectPath.FullName, file))}");
@@ -145,6 +149,7 @@ public static class CpmCommandHelper
                 break;
             case CpmMigrationOutcome.RolledBack:
                 logger.LogError($"{EmojisConstants.Error} Restore changed after the migration, so every file was put back:");
+
                 foreach (var difference in result.Differences)
                 {
                     logger.LogError($"     {Markup.Escape(difference)}");

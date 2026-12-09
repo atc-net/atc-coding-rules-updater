@@ -18,6 +18,7 @@ public static class PackageItemParser
         ArgumentNullException.ThrowIfNull(content);
 
         XDocument document;
+
         try
         {
             document = XDocument.Parse(content, LoadOptions.SetLineInfo);
@@ -28,6 +29,7 @@ public static class PackageItemParser
         }
 
         var result = new List<PackageItem>();
+
         foreach (var element in document.Descendants())
         {
             if (!Enum.TryParse<PackageItemType>(element.Name.LocalName, ignoreCase: false, out var itemType))
