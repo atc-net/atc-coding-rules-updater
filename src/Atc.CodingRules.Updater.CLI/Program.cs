@@ -52,13 +52,7 @@ public static class Program
         var app = CommandAppFactory.CreateWithRootCommand<RootCommand>(serviceCollection);
         app.ConfigureCommands();
 
-        var exitCode = await app.RunAsync(args);
-
-        // Spectre returns a negative code for invalid arguments, such as an unknown option or a validation
-        // error, and the tool exits with 0 or 1 only
-        return exitCode < 0
-            ? ConsoleExitStatusCodes.Failure
-            : exitCode;
+        return await app.RunAsync(args);
     }
 
     /// <summary>
