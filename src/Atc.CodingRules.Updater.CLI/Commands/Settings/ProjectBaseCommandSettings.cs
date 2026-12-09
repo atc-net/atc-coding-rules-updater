@@ -17,7 +17,7 @@ public class ProjectBaseCommandSettings : BaseCommandSettings
         return !validationResult.Successful
             ? validationResult
             : string.IsNullOrEmpty(ProjectPath)
-                ? ValidationResult.Error("ProjectPath is missing.")
+                ? ValidationResult.Error($"{ArgumentCommandConstants.LongProjectPath} is not set.")
                 : ValidationResult.Success();
     }
 

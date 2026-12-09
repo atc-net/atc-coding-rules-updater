@@ -73,14 +73,14 @@ public static class ProjectHelper
     {
         if (string.IsNullOrWhiteSpace(projectPath))
         {
-            logger.LogError($"{EmojisConstants.Error} No project path was given - use --project-path");
+            logger.LogError($"{EmojisConstants.Error} {ArgumentCommandConstants.LongProjectPath} is not set.");
             return null;
         }
 
         var directory = new DirectoryInfo(projectPath);
         if (!directory.Exists)
         {
-            logger.LogError($"{EmojisConstants.Error} Project path does not exist: {Markup.Escape(directory.FullName)}");
+            logger.LogError($"{EmojisConstants.Error} {ArgumentCommandConstants.LongProjectPath} does not exist: {Markup.Escape(directory.FullName)}");
             return null;
         }
 
