@@ -6,8 +6,6 @@ public class AnalyzerProvidersCacheCleanupCommand(ILogger<AnalyzerProvidersCache
         CommandContext context,
         CancellationToken cancellationToken)
     {
-        ConsoleHelper.WriteHeader();
-
         try
         {
             logger.LogInformation("Working on analyzer providers cache cleanup");

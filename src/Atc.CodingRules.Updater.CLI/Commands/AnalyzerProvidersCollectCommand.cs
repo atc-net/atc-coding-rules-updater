@@ -18,10 +18,6 @@ public class AnalyzerProvidersCollectCommand(ILogger<AnalyzerProvidersCollectCom
         CancellationToken cancellationToken)
     {
         var jsonOutput = settings.OutputJson.GetValueOrDefault();
-        if (!jsonOutput)
-        {
-            ConsoleHelper.WriteHeader();
-        }
 
         var projectPath = new DirectoryInfo(settings.ProjectPath);
         var options = await GetOptionsFromFileAndUserArguments(settings, projectPath, cancellationToken);

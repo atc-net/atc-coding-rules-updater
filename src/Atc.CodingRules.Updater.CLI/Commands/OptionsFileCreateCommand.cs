@@ -16,8 +16,6 @@ public class OptionsFileCreateCommand(ILogger<OptionsFileCreateCommand> logger)
         ProjectCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        ConsoleHelper.WriteHeader();
-
         var projectPath = new DirectoryInfo(settings.ProjectPath);
 
         try

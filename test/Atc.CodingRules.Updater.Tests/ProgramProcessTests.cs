@@ -38,6 +38,22 @@ public sealed class ProgramProcessTests
     }
 
     [Fact]
+    public async Task RedirectedOutput_WritesNoBanner()
+    {
+        // Arrange
+        using var workspace = new TestWorkspace();
+        workspace.WriteFile("src/App/App.csproj", MigratableProject);
+
+        // Act
+        var (exitCode, output) = await RunCli(workspace, "cpm", "validate", "-p", ".");
+
+        // Assert
+        exitCode.Should().Be(0, output);
+        output.Should().NotContain("█").And.NotContain("Docs");
+        output.Should().NotMatchRegex("[⠀-⣿]");
+    }
+
+    [Fact]
     public async Task SanityCheck_AcceptsTheReleasedCamelCaseOptionNames()
     {
         using var workspace = new TestWorkspace();

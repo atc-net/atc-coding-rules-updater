@@ -17,10 +17,6 @@ public class SanityCheckCommand(ILogger<SanityCheckCommand> logger) : AsyncComma
         CancellationToken cancellationToken)
     {
         var jsonOutput = settings.OutputJson.GetValueOrDefault();
-        if (!jsonOutput)
-        {
-            ConsoleHelper.WriteHeader();
-        }
 
         var projectPath = ProjectHelper.GetExistingProjectPath(logger, settings.ProjectPath);
         if (projectPath is null)
