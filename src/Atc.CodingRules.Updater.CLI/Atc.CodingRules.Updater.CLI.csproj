@@ -24,7 +24,7 @@
     <PackageReference Include="Atc.Console.Spectre" Version="4.1.0" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="SixLabors.Fonts" Version="[1.0.1]" /> <!-- SixLabors.Fonts (used by ClosedXML) is version-pinned because versions 2.0.0 and newer use the Six Labors Split License, which may require a paid license -->
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

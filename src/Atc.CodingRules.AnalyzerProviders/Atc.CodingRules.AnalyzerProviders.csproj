@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="Atc" Version="4.6.0" />
-    <PackageReference Include="HtmlAgilityPack" Version="1.13.0" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <!-- Log messages are rendered as Spectre markup by the consumers' console sink, so exception
          text interpolated into them has to be escaped. -->
     <PackageReference Include="Spectre.Console" Version="0.57.2" />
