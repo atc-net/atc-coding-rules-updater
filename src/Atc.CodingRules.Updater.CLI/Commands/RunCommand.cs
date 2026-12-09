@@ -34,10 +34,6 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
         }
 
         var jsonOutput = settings.OutputJson.GetValueOrDefault();
-        if (!jsonOutput)
-        {
-            ConsoleHelper.WriteHeader();
-        }
 
         var options = await GetOptionsFromFileAndUserArguments(settings, projectPath, cancellationToken);
 
@@ -50,11 +46,6 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
 
         try
         {
-            if (!jsonOutput)
-            {
-                CodingRulesUpdaterVersionHelper.PrintUpdateInfoIfNeeded(logger);
-            }
-
             summary = await ProjectHelper.HandleFiles(
                 runLogger,
                 projectPath,

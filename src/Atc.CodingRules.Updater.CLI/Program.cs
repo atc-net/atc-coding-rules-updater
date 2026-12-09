@@ -6,7 +6,17 @@ namespace Atc.CodingRules.Updater.CLI;
 [ExcludeFromCodeCoverage]
 public static class Program
 {
-    public static Task<int> Main(string[] args)
+    /// <summary>
+    /// The NuGet package id of the tool, which the update check looks up.
+    /// </summary>
+    internal const string PackageId = "atc-coding-rules-updater";
+
+    /// <summary>
+    /// The environment variable that turns the start-up update check off (<c>1</c> or <c>true</c>).
+    /// </summary>
+    internal const string NoUpdateCheckVariable = "ATC_CODING_RULES_UPDATER_NO_UPDATE_CHECK";
+
+    public static async Task<int> Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
 
@@ -17,6 +27,7 @@ public static class Program
 
         // Legacy names first: the steps below look for the current --project-path spelling.
         args = NormalizeLegacyOptionNames(args);
+        var startupArgs = args;
         args = SetProjectPathFromDotArgumentIfNeeded(args);
         args = SetHelpArgumentIfNeeded(args);
 
@@ -31,12 +42,17 @@ public static class Program
 
         ProgramCsHelper.SetMinimumLogLevelIfNeeded(args, consoleLoggerConfiguration);
 
+        if (ShouldWriteStartupHeader(startupArgs, System.Console.IsOutputRedirected))
+        {
+            await WriteStartupHeaderAsync(startupArgs);
+        }
+
         var serviceCollection = ServiceCollectionFactory.Create(consoleLoggerConfiguration);
 
         var app = CommandAppFactory.CreateWithRootCommand<RootCommand>(serviceCollection);
         app.ConfigureCommands();
 
-        return app.RunAsync(args);
+        return await app.RunAsync(args);
     }
 
     /// <summary>
@@ -210,4 +226,58 @@ public static class Program
 
         return args;
     }
+
+    /// <summary>
+    /// Tells whether the banner and the update check are written before the command runs. They are written
+    /// only to a terminal: not when the output is redirected (a pipe, a CI log, a coding agent), not for
+    /// <c>--json</c>, whose output is read by a program, and not for <c>-v</c> or <c>--version</c>.
+    /// </summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <param name="isOutputRedirected">Whether the standard output is redirected.</param>
+    /// <returns><see langword="true"/> when the banner and the update check are written; otherwise <see langword="false"/>.</returns>
+    internal static bool ShouldWriteStartupHeader(
+        string[] args,
+        bool isOutputRedirected)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+
+        return !isOutputRedirected &&
+               !args.Any(arg =>
+                   IsOption(arg, ArgumentCommandConstants.LongOutputJson) ||
+                   arg.Equals(CommandConstants.ArgumentShortVersion, StringComparison.Ordinal) ||
+                   arg.Equals(CommandConstants.ArgumentLongVersion, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// The options of the start-up update check: the tool's package, its own opt-out variable and the version
+    /// of the running tool.
+    /// </summary>
+    /// <returns>The options.</returns>
+    internal static CliUpdateCheckOptions CreateUpdateCheckOptions()
+        => new(PackageId)
+        {
+            CurrentVersion = CliHelper.GetCurrentVersion(),
+            OptOutEnvironmentVariable = NoUpdateCheckVariable,
+        };
+
+    private static Task WriteStartupHeaderAsync(string[] args)
+    {
+        StartupBanner.Print(GetDisplayVersion());
+
+        // Best effort: nuget.org is asked within 2 seconds, and nothing is written when it does not answer,
+        // for a development build, in CI (CI=true) or when ATC_CODING_RULES_UPDATER_NO_UPDATE_CHECK is set.
+        return CliUpdateCheckHelper.CheckForUpdatesAsync(args, CreateUpdateCheckOptions());
+    }
+
+    private static string GetDisplayVersion()
+        => typeof(Program).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+')[0] ?? "dev";
+
+    private static bool IsOption(
+        string arg,
+        string optionName)
+        => arg.Equals(optionName, StringComparison.Ordinal) ||
+           arg.StartsWith(optionName + "=", StringComparison.Ordinal) ||
+           arg.StartsWith(optionName + ":", StringComparison.Ordinal);
 }

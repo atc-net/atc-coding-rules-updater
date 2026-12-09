@@ -17,8 +17,6 @@ public class OptionsFileValidateCommand(ILogger<OptionsFileValidateCommand> logg
         ProjectBaseCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        ConsoleHelper.WriteHeader();
-
         var projectPath = new DirectoryInfo(settings.ProjectPath);
         var optionsPath = settings.GetOptionsPath();
 

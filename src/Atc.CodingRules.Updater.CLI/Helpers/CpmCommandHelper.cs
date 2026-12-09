@@ -20,11 +20,6 @@ public static class CpmCommandHelper
         var jsonOutput = settings.OutputJson.GetValueOrDefault();
         var runLogger = jsonOutput ? NullLogger.Instance : logger;
 
-        if (!jsonOutput)
-        {
-            ConsoleHelper.WriteHeader();
-        }
-
         var projectPath = ProjectHelper.GetExistingProjectPath(runLogger, settings.ProjectPath);
         if (projectPath is null)
         {

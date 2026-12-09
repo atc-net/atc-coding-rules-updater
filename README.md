@@ -22,6 +22,7 @@ This repository contains a CLI tool, which can be used to maintain `coding-rules
       - [Command analyzer-providers](#command-analyzer-providers)
       - [Command options-file](#command-options-file)
     - [Example](#example)
+  - [⚙️ Environment Variables](#️-environment-variables)
   - [Options file schema / example](#options-file-schema--example)
     - [atc-coding-rules-updater.json example 1](#atc-coding-rules-updaterjson-example-1)
     - [atc-coding-rules-updater.json example 2](#atc-coding-rules-updaterjson-example-2)
@@ -182,8 +183,8 @@ re-run would not resolve it and failing on it would leave the build permanently 
 
 ##### Machine-readable output
 
-`--json` writes a single JSON document to stdout and nothing else, so it can be piped straight
-into `jq`:
+`--json` writes a single JSON document to stdout and nothing else (no banner and no update check),
+so it can be piped straight into `jq`:
 
 ```json
 {
@@ -371,15 +372,9 @@ Having a project folder in c:\code\MyProject where the .sln file for C# projects
 atc-coding-rules-updater run -p c:\code\MyProject --verbose
 ```
 
-Running the command above produces the following output
+Running the command above produces the following output, after the ATC banner (see [Environment Variables](#️-environment-variables))
 
 ```powershell
-  ____            _                                      _           _
- |  _ \   _   _  | |   ___   ___     _   _   _ __     __| |   __ _  | |_    ___   _ __
- | |_) | | | | | | |  / _ \ / __|   | | | | | `_ \   / _` |  / _` | | __|  / _ \ | `__|
- |  _ <  | |_| | | | |  __/ \__ \   | |_| | | |_) | | (_| | | (_| | | |_  |  __/ | |
- |_| \_\  \__,_| |_|  \___| |___/    \__,_| | .__/   \__,_|  \__,_|  \__|  \___| |_|
-                                            |_|
 🐭 Working on EditorConfig files
 🟢   root: .editorconfig files merged
 🟢   sample: .editorconfig created
@@ -392,6 +387,19 @@ Running the command above produces the following output
 🟢   test: Directory.Build.props created
 ✅ Done
 ```
+
+## ⚙️ Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `ATC_CODING_RULES_UPDATER_NO_UPDATE_CHECK=1` | Disable the NuGet update check on startup |
+
+In a terminal, the tool starts with the ATC banner and checks nuget.org for a newer version, for at most 2 seconds.
+When there is one, it shows the `dotnet tool update -g atc-coding-rules-updater` command.
+
+The banner and the update check are skipped when the output is redirected (a pipe, a CI log, a coding agent) and
+for `--json`, `-v` and `--version`, so standard output holds only the result. The update check is also
+suppressed in CI environments (`CI` set to `true` or `1`).
 
 ## Options file schema / example
 
