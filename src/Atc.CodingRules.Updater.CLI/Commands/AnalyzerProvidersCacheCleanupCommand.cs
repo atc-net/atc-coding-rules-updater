@@ -1,9 +1,10 @@
 namespace Atc.CodingRules.Updater.CLI.Commands;
 
-public class AnalyzerProvidersCacheCleanupCommand(ILogger<AnalyzerProvidersCacheCleanupCommand> logger) : Command
+public class AnalyzerProvidersCacheCleanupCommand(ILogger<AnalyzerProvidersCacheCleanupCommand> logger) : Command<BaseCommandSettings>
 {
     public override int Execute(
         CommandContext context,
+        BaseCommandSettings settings,
         CancellationToken cancellationToken)
     {
         try
