@@ -88,12 +88,12 @@ atc-coding-rules-updater --help
 
 
 USAGE:
-    atc-coding-rules-updater.exe [OPTIONS]
+    atc-coding-rules-updater [OPTIONS] [COMMAND]
 
 OPTIONS:
     -h, --help       Prints help information
+    -v, --version    Prints version information
         --verbose    Use verbose for more debug/trace information
-    -v, --version    Display version
 
 COMMANDS:
     run                   Update the project folder with ATC coding rules and configurations
@@ -105,14 +105,14 @@ COMMANDS:
 #### Command <span style="color:yellow">run</span>
 ```powershell
 USAGE:
-    atc-coding-rules-updater.exe run [OPTIONS]
+    atc-coding-rules-updater run [OPTIONS]
 
 EXAMPLES:
-    atc-coding-rules-updater.exe .         (equivalent to 'run -p [CurrentFolder]')
-    atc-coding-rules-updater.exe run .     (equivalent to 'run -p [CurrentFolder]')
-    atc-coding-rules-updater.exe run -p .  (equivalent to 'run -p [CurrentFolder]')
-    atc-coding-rules-updater.exe run -p c:\temp\MyProject
-    atc-coding-rules-updater.exe run -p c:\temp\MyProject -t DotNetCore --use-temporary-suppressions  --organization-name
+    atc-coding-rules-updater .         (equivalent to 'run -p [CurrentFolder]')
+    atc-coding-rules-updater run .     (equivalent to 'run -p [CurrentFolder]')
+    atc-coding-rules-updater run -p .  (equivalent to 'run -p [CurrentFolder]')
+    atc-coding-rules-updater run -p c:\temp\MyProject
+    atc-coding-rules-updater run -p c:\temp\MyProject -t DotNetCore --use-temporary-suppressions  --organization-name
 MyCompany  --repository-name MyRepo --verbose
 
 OPTIONS:
@@ -230,12 +230,12 @@ output modes, so it can be used directly as a CI gate.
 #### Command <span style="color:yellow">sanity-check</span>
 ```powershell
 USAGE:
-    atc-coding-rules-updater.exe sanity-check [OPTIONS]
+    atc-coding-rules-updater sanity-check [OPTIONS]
 
 EXAMPLES:
-    atc-coding-rules-updater.exe sanity-check .         (equivalent to 'sanity-check -p [CurrentFolder]')
-    atc-coding-rules-updater.exe sanity-check -p c:\temp\MyProject
-    atc-coding-rules-updater.exe sanity-check -p c:\temp\MyProject -t DotNetCore --verbose
+    atc-coding-rules-updater sanity-check .         (equivalent to 'sanity-check -p [CurrentFolder]')
+    atc-coding-rules-updater sanity-check -p c:\temp\MyProject
+    atc-coding-rules-updater sanity-check -p c:\temp\MyProject -t DotNetCore --verbose
 
 OPTIONS:
     -h, --help                              Prints help information
@@ -255,14 +255,14 @@ and how it protects the repository.
 
 ```powershell
 USAGE:
-    atc-coding-rules-updater.exe cpm validate [OPTIONS]
-    atc-coding-rules-updater.exe cpm migrate [OPTIONS]
+    atc-coding-rules-updater cpm validate [OPTIONS]
+    atc-coding-rules-updater cpm migrate [OPTIONS]
 
 EXAMPLES:
-    atc-coding-rules-updater.exe cpm validate -p .
-    atc-coding-rules-updater.exe cpm validate -p . --json
-    atc-coding-rules-updater.exe cpm migrate -p . --dry-run
-    atc-coding-rules-updater.exe cpm migrate -p . --build-file MySolution.slnx
+    atc-coding-rules-updater cpm validate -p .
+    atc-coding-rules-updater cpm validate -p . --json
+    atc-coding-rules-updater cpm migrate -p . --dry-run
+    atc-coding-rules-updater cpm migrate -p . --build-file MySolution.slnx
 
 COMMANDS:
     validate    Check whether the project folder can be migrated to Central Package Management: show the plan and
@@ -306,13 +306,13 @@ feature uses to annotate suppressions with a category, title and help link.
 
 ```powershell
 USAGE:
-    atc-coding-rules-updater.exe analyzer-providers [OPTIONS] <COMMAND>
+    atc-coding-rules-updater analyzer-providers [OPTIONS] <COMMAND>
 
 EXAMPLES:
-    atc-coding-rules-updater.exe analyzer-providers collect .
-    atc-coding-rules-updater.exe analyzer-providers collect -p c:\temp\MyProject
-    atc-coding-rules-updater.exe analyzer-providers collect -p c:\temp\MyProject --fetch-mode ReCollect --verbose
-    atc-coding-rules-updater.exe analyzer-providers cleanup-cache
+    atc-coding-rules-updater analyzer-providers collect .
+    atc-coding-rules-updater analyzer-providers collect -p c:\temp\MyProject
+    atc-coding-rules-updater analyzer-providers collect -p c:\temp\MyProject --fetch-mode ReCollect --verbose
+    atc-coding-rules-updater analyzer-providers cleanup-cache
 
 OPTIONS:
     -h, --help    Prints help information
@@ -346,15 +346,15 @@ Options for `analyzer-providers collect`:
 #### Command <span style="color:yellow">options-file</span>
 ```powershell
 USAGE:
-    atc-coding-rules-updater.exe options-file [OPTIONS] <COMMAND>
+    atc-coding-rules-updater options-file [OPTIONS] <COMMAND>
 
 EXAMPLES:
-    atc-coding-rules-updater.exe options-file create .       (equivalent to 'options-file create -p [CurrentFolder]')
-    atc-coding-rules-updater.exe options-file create -p .    (equivalent to 'options-file create -p [CurrentFolder]')
-    atc-coding-rules-updater.exe options-file create -p c:\temp\MyProject
-    atc-coding-rules-updater.exe options-file create -p c:\temp\MyProject -t DotNet5
-    atc-coding-rules-updater.exe options-file validate .     (equivalent to 'options-file validate -p [CurrentFolder]')
-    atc-coding-rules-updater.exe options-file validate -p c:\temp\MyProject
+    atc-coding-rules-updater options-file create .       (equivalent to 'options-file create -p [CurrentFolder]')
+    atc-coding-rules-updater options-file create -p .    (equivalent to 'options-file create -p [CurrentFolder]')
+    atc-coding-rules-updater options-file create -p c:\temp\MyProject
+    atc-coding-rules-updater options-file create -p c:\temp\MyProject -t DotNet5
+    atc-coding-rules-updater options-file validate .     (equivalent to 'options-file validate -p [CurrentFolder]')
+    atc-coding-rules-updater options-file validate -p c:\temp\MyProject
 
 OPTIONS:
     -h, --help    Prints help information
