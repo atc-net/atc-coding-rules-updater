@@ -40,7 +40,7 @@ public static class CommandAppExtensions
                 ArgumentCommandConstants.LongUseTemporarySuppressions,
                 ArgumentCommandConstants.LongOrganizationName, "MyCompany",
                 ArgumentCommandConstants.LongRepositoryName, "MyRepo",
-                CommandConstants.ArgumentLongVerbose
+                CommandConstants.ArgumentLongVerbose,
             ]);
 
     private static void ConfigureSanityCheckCommand(IConfigurator config)
@@ -52,9 +52,9 @@ public static class CommandAppExtensions
             .WithExample(
             [
                 NameCommandConstants.SanityCheck,
-                    CreateArgumentProjectPathWithTestFolder(),
-                    CreateArgumentProjectTarget(SupportedProjectTargetType.DotNetCore),
-                    CommandConstants.ArgumentLongVerbose
+                CreateArgumentProjectPathWithTestFolder(),
+                CreateArgumentProjectTarget(SupportedProjectTargetType.DotNetCore),
+                CommandConstants.ArgumentLongVerbose,
             ]);
 
     private static Action<IConfigurator<CommandSettings>> ConfigureCpmCommands()
@@ -110,7 +110,7 @@ public static class CommandAppExtensions
                     CreateArgumentCommandsAnalyzerProvidersWithCollect(),
                     CreateArgumentProjectPathWithTestFolder(),
                     CreateArgumentFetchMode(ProviderCollectingMode.ReCollect),
-                    CommandConstants.ArgumentLongVerbose
+                    CommandConstants.ArgumentLongVerbose,
                 ]);
 
             node
