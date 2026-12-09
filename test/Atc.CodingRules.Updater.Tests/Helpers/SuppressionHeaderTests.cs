@@ -90,12 +90,14 @@ public sealed class SuppressionHeaderTests
             ? line[(atIndex + 1)..].Trim()
             : line[(line.IndexOf("suppressions ", StringComparison.Ordinal) + "suppressions ".Length)..].Trim();
 
-        return DateTime.TryParseExact(
+        var isParsed = DateTime.TryParseExact(
             value,
             "F",
             GlobalizationConstants.EnglishCultureInfo,
             DateTimeStyles.None,
-            out var parsed)
+            out var parsed);
+
+        return isParsed
             ? parsed
             : null;
     }
