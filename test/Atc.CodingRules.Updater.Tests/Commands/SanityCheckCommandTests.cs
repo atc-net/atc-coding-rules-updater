@@ -12,11 +12,14 @@ public sealed class SanityCheckCommandTests
     public async Task ExecuteInternalAsync_ReturnsFailure_WhenErrorDiagnosticsExist(
         bool outputJson)
     {
+        // Arrange
         var directory = PrepareProjectWithEnableNetAnalyzersError(
             $"{nameof(ExecuteInternalAsync_ReturnsFailure_WhenErrorDiagnosticsExist)}-{outputJson}");
 
+        // Act
         var actual = await ExecuteAsync(directory, SupportedProjectTargetType.DotNet5, outputJson);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Failure);
     }
 
@@ -26,22 +29,28 @@ public sealed class SanityCheckCommandTests
     public async Task ExecuteInternalAsync_ReturnsSuccess_OnCleanProject(
         bool outputJson)
     {
+        // Arrange
         var directory = PrepareCleanProject(
             $"{nameof(ExecuteInternalAsync_ReturnsSuccess_OnCleanProject)}-{outputJson}");
 
+        // Act
         var actual = await ExecuteAsync(directory, SupportedProjectTargetType.DotNet10, outputJson);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Success);
     }
 
     [Fact]
     public async Task ExecuteInternalAsync_ReturnsFailure_WhenProjectPathDoesNotExist()
     {
+        // Arrange
         var missing = new DirectoryInfo(
             Path.Combine(WorkingDirectory, "does-not-exist-" + nameof(ExecuteInternalAsync_ReturnsFailure_WhenProjectPathDoesNotExist)));
 
+        // Act
         var actual = await ExecuteAsync(missing, SupportedProjectTargetType.DotNet10, outputJson: false);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Failure);
     }
 

@@ -17,36 +17,43 @@ public sealed class CpmMigrateCommandMarkupSafetyTests
     [Fact]
     public async Task LogsMarkupSafeMessages_WhenPlanIsBlocked()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/[Weird]/App.csproj", ProjectContent.Replace("3.0.186", "[1.0,2.0)*", StringComparison.Ordinal));
 
+        // Act + Assert
         await AssertMarkupSafe(workspace, new FakeEnvironment());
     }
 
     [Fact]
     public async Task LogsMarkupSafeMessages_WhenNotAGitRepository()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/App/App.csproj", ProjectContent);
 
+        // Act + Assert
         await AssertMarkupSafe(workspace, new FakeEnvironment { IsClean = null });
     }
 
     [Fact]
     public async Task LogsMarkupSafeMessages_WhenRolledBack()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/App/App.csproj", ProjectContent);
         var environment = new FakeEnvironment();
         environment.Snapshots.Enqueue(Snapshot(0, "net10.0|Atc/3.0.186"));
         environment.Snapshots.Enqueue(Snapshot(0, "net10.0|Atc/3.0.186", "net10.0|Odd.[Name]/1.0.0"));
 
+        // Act + Assert
         await AssertMarkupSafe(workspace, environment);
     }
 
     [Fact]
     public async Task LogsMarkupSafeMessages_WhenMigratedWithOverrides()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/[A]/A.csproj", ProjectContent);
         workspace.WriteFile("src/[B]/B.csproj", ProjectContent.Replace("3.0.186", "3.0.100", StringComparison.Ordinal));
@@ -62,8 +69,10 @@ public sealed class CpmMigrateCommandMarkupSafetyTests
         environment.Snapshots.Enqueue(covered);
         environment.Snapshots.Enqueue(covered);
 
+        // Act
         var outcome = await AssertMarkupSafe(workspace, environment);
 
+        // Assert
         outcome.Should().Be(ConsoleExitStatusCodes.Success, "the migrated path, with its VersionOverride lines, must be the one exercised");
     }
 

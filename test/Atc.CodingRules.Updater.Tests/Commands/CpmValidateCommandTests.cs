@@ -11,11 +11,14 @@ public sealed class CpmValidateCommandTests
     [Fact]
     public async Task ExecuteInternalAsync_ReturnsSuccess_AndWritesNothing_WhenMigratable()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/App/App.csproj", ProjectContent);
 
+        // Act
         var actual = await Validate(workspace);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Success);
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();
         workspace.ReadFile("src/App/App.csproj").Should().Be(ProjectContent);
@@ -24,24 +27,30 @@ public sealed class CpmValidateCommandTests
     [Fact]
     public async Task ExecuteInternalAsync_ReturnsFailure_WhenBlocked()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/App/App.csproj", ProjectContent.Replace("3.0.186", "3.*", StringComparison.Ordinal));
 
+        // Act
         var actual = await Validate(workspace);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Failure);
     }
 
     [Fact]
     public async Task ExecuteInternalAsync_ReturnsSuccess_WhenAlreadyMigrated()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile(
             "Directory.Packages.props",
             "<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>");
 
+        // Act
         var actual = await Validate(workspace);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Success);
     }
 

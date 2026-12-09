@@ -29,11 +29,14 @@ public sealed class OptionsMappingsResolvePathsTests
     public void ResolvePaths_AnchorsRelativePathToProjectPath(
         string configuredPath)
     {
+        // Arrange
         var sut = new OptionsMappings();
         sut.Sample.Paths.Add(configuredPath);
 
+        // Act
         sut.ResolvePaths(ProjectPath);
 
+        // Assert
         sut.Sample.Paths[0]
             .Should().Be(Path.Combine(ProjectPath.FullName, "sample"));
     }
@@ -49,11 +52,14 @@ public sealed class OptionsMappingsResolvePathsTests
     public void ResolvePaths_NormalizesSeparatorsInNestedPath(
         string configuredPath)
     {
+        // Arrange
         var sut = new OptionsMappings();
         sut.Src.Paths.Add(configuredPath);
 
+        // Act
         sut.ResolvePaths(ProjectPath);
 
+        // Assert
         sut.Src.Paths[0]
             .Should().Be(Path.Combine(ProjectPath.FullName, "src", "nested"));
     }
@@ -69,13 +75,16 @@ public sealed class OptionsMappingsResolvePathsTests
     [Fact]
     public void ResolvePaths_AnchorsDriveRelativePathToProjectPath()
     {
+        // Arrange
         Assert.SkipUnless(OperatingSystem.IsWindows(), "A leading '/' is absolute outside Windows.");
 
         var sut = new OptionsMappings();
         sut.Sample.Paths.Add("/sample");
 
+        // Act
         sut.ResolvePaths(ProjectPath);
 
+        // Assert
         sut.Sample.Paths[0]
             .Should().Be(Path.Combine(ProjectPath.FullName, "sample"));
     }
@@ -83,13 +92,16 @@ public sealed class OptionsMappingsResolvePathsTests
     [Fact]
     public void ResolvePaths_LeavesFullyQualifiedPathAlone()
     {
+        // Arrange
         var absolute = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Elsewhere", "test"));
 
         var sut = new OptionsMappings();
         sut.Test.Paths.Add(absolute);
 
+        // Act
         sut.ResolvePaths(ProjectPath);
 
+        // Assert
         sut.Test.Paths[0].Should().Be(absolute);
     }
 
@@ -104,6 +116,7 @@ public sealed class OptionsMappingsResolvePathsTests
     [Fact]
     public void ResolvePaths_LeavesUncPathAlone()
     {
+        // Arrange
         Assert.SkipUnless(OperatingSystem.IsWindows(), "UNC paths only exist on Windows.");
 
         var unc = new string(Path.DirectorySeparatorChar, 2) + Path.Combine("server", "share", "src");
@@ -111,8 +124,10 @@ public sealed class OptionsMappingsResolvePathsTests
         var sut = new OptionsMappings();
         sut.Src.Paths.Add(unc);
 
+        // Act
         sut.ResolvePaths(ProjectPath);
 
+        // Assert
         sut.Src.Paths[0].Should().Be(unc);
     }
 }

@@ -18,10 +18,13 @@ public sealed class DirectoryPackagesPropsHelperTests
     [Fact]
     public void Apply_BumpsOwnedPackageVersion_WithinSameMajor()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver(("Atc.Test", "3.4.0")));
 
+        // Assert
         actual.Content.Should().Contain("<PackageVersion Include=\"Atc.Test\" Version=\"3.4.0\" />");
         actual.Bumps.Should().ContainSingle().Which.PackageId.Should().Be("Atc.Test");
     }
@@ -29,20 +32,26 @@ public sealed class DirectoryPackagesPropsHelperTests
     [Fact]
     public void Apply_BumpsOwnedGlobalPackageReference()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver(("AsyncFixer", "2.1.0")));
 
+        // Assert
         actual.Content.Should().Contain("<GlobalPackageReference Include=\"AsyncFixer\" Version=\"2.1.0\" />");
     }
 
     [Fact]
     public void Apply_ChangesOnlyTheVersionText_AndPreservesFormatting()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver(("Atc.Test", "3.4.0")));
 
+        // Assert
         actual.Content.Should().Be(content.Replace(
             "<PackageVersion Include=\"Atc.Test\" Version=\"3.1.1\" />",
             "<PackageVersion Include=\"Atc.Test\" Version=\"3.4.0\" />",
@@ -57,10 +66,13 @@ public sealed class DirectoryPackagesPropsHelperTests
         string packageId,
         string newerVersion)
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver((packageId, newerVersion)));
 
+        // Assert
         actual.Content.Should().Be(content);
         actual.Bumps.Should().BeEmpty();
     }
@@ -68,46 +80,59 @@ public sealed class DirectoryPackagesPropsHelperTests
     [Fact]
     public void Apply_DoesNotBumpAcrossMajorVersion()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver(("Meziantou.Analyzer", "4.0.0")));
 
+        // Assert
         actual.Content.Should().Be(content);
     }
 
     [Fact]
     public void Apply_SkipsPrereleaseVersions()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver(("StyleCop.Analyzers", "1.3.0")));
 
+        // Assert
         actual.Content.Should().Be(content);
     }
 
     [Fact]
     public void Apply_SkipsConditionalEntries()
     {
+        // Arrange
         const string content = "<Project><ItemGroup Condition=\"'$(X)' == 'y'\">\n  <PackageVersion Include=\"Atc.Test\" Version=\"3.1.1\" />\n</ItemGroup></Project>";
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, Resolver(("Atc.Test", "3.4.0")));
 
+        // Assert
         actual.Content.Should().Be(content);
     }
 
     [Fact]
     public void Apply_DoesNotBump_WhenNoResolverIsGiven()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, [], OwnedIds, resolveLatestVersion: null);
 
+        // Assert
         actual.Content.Should().Be(content);
     }
 
     [Fact]
     public void Apply_AppendsMissingRequiredEntriesUnderTheirLabel()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
         CpmRequiredEntry[] required =
         [
@@ -115,8 +140,10 @@ public sealed class DirectoryPackagesPropsHelperTests
             new(PackageItemType.GlobalPackageReference, "SonarAnalyzer.CSharp", "10.34.0.3385", "atc-coding-rules: Code Analyzers"),
         ];
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, required, OwnedIds, resolveLatestVersion: null);
 
+        // Assert
         var items = PackageItemParser.Parse(actual.Content)!;
         items.Should().ContainSingle(x => x.Id == "Microsoft.Testing.Extensions.TrxReport" &&
                                           x.ItemType == PackageItemType.PackageVersion &&
@@ -129,6 +156,7 @@ public sealed class DirectoryPackagesPropsHelperTests
     [Fact]
     public void Apply_NeverDuplicatesAnEntryThatAlreadyExists_EvenInAnotherGroupOrCase()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
         CpmRequiredEntry[] required =
         [
@@ -136,8 +164,10 @@ public sealed class DirectoryPackagesPropsHelperTests
             new(PackageItemType.GlobalPackageReference, "AsyncFixer", "2.1.0", "atc-coding-rules: Code Analyzers"),
         ];
 
+        // Act
         var actual = DirectoryPackagesPropsHelper.Apply(content, required, OwnedIds, resolveLatestVersion: null);
 
+        // Assert
         actual.Content.Should().Be(content);
         actual.Appended.Should().BeEmpty();
     }
@@ -145,6 +175,7 @@ public sealed class DirectoryPackagesPropsHelperTests
     [Fact]
     public void Apply_IsIdempotent()
     {
+        // Arrange
         var content = ConsumerPackagesProps();
         CpmRequiredEntry[] required =
         [
@@ -152,9 +183,11 @@ public sealed class DirectoryPackagesPropsHelperTests
         ];
         var resolver = Resolver(("Atc.Test", "3.4.0"), ("Microsoft.Testing.Extensions.TrxReport", "2.4.1"));
 
+        // Act
         var first = DirectoryPackagesPropsHelper.Apply(content, required, OwnedIds, resolver);
         var second = DirectoryPackagesPropsHelper.Apply(first.Content, required, OwnedIds, resolver);
 
+        // Assert
         second.Content.Should().Be(first.Content);
         second.Bumps.Should().BeEmpty();
         second.Appended.Should().BeEmpty();

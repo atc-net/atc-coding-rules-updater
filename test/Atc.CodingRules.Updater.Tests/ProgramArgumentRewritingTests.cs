@@ -10,40 +10,52 @@ public sealed class ProgramArgumentRewritingTests
     [Fact]
     public void SetProjectPathFromDotArgumentIfNeeded_LeavesArgumentsUntouched_WhenNoDotPresent()
     {
+        // Arrange
         string[] args = ["run", "-p", @"c:\temp\MyProject"];
 
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal(args);
     }
 
     [Fact]
     public void SetProjectPathFromDotArgumentIfNeeded_ExpandsBareDot_ToRunWithProjectPathAndVerbose()
     {
+        // Arrange
         string[] args = ["."];
 
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal("run", "-p", Environment.CurrentDirectory, "--verbose");
     }
 
     [Fact]
     public void SetProjectPathFromDotArgumentIfNeeded_DoesNotInsertRun_WhenCommandAlreadyGiven()
     {
+        // Arrange
         string[] args = ["sanity-check", "."];
 
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal("sanity-check", "-p", Environment.CurrentDirectory, "--verbose");
     }
 
     [Fact]
     public void SetProjectPathFromDotArgumentIfNeeded_DoesNotDuplicateProjectPathFlag_WhenAlreadyPresent()
     {
+        // Arrange
         string[] args = ["run", "-p", "."];
 
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal("run", "-p", Environment.CurrentDirectory, "--verbose");
     }
 
@@ -53,8 +65,10 @@ public sealed class ProgramArgumentRewritingTests
     public void SetProjectPathFromDotArgumentIfNeeded_KeepsTheGivenCommand_ForBareDot(
         string command)
     {
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded([command, "."]);
 
+        // Assert
         actual.Should().Equal(command, "-p", Environment.CurrentDirectory, "--verbose");
     }
 
@@ -64,8 +78,10 @@ public sealed class ProgramArgumentRewritingTests
     public void SetProjectPathFromDotArgumentIfNeeded_KeepsTheGivenCommand_ForProjectPathDot(
         string command)
     {
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded([command, "-p", ".", "--dry-run"]);
 
+        // Assert
         actual.Should().Equal(command, "-p", Environment.CurrentDirectory, "--dry-run", "--verbose");
     }
 
@@ -75,8 +91,10 @@ public sealed class ProgramArgumentRewritingTests
     public void SetProjectPathFromDotArgumentIfNeeded_KeepsTheCpmBranchCommand_ForBareDot(
         string verb)
     {
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded(["cpm", verb, "."]);
 
+        // Assert
         actual.Should().Equal("cpm", verb, "-p", Environment.CurrentDirectory, "--verbose");
     }
 
@@ -86,8 +104,10 @@ public sealed class ProgramArgumentRewritingTests
     public void SetProjectPathFromDotArgumentIfNeeded_KeepsTheCpmBranchCommand_ForProjectPathDot(
         string verb)
     {
+        // Act
         var actual = Program.SetProjectPathFromDotArgumentIfNeeded(["cpm", verb, "-p", ".", "--dry-run"]);
 
+        // Assert
         actual.Should().Equal("cpm", verb, "-p", Environment.CurrentDirectory, "--dry-run", "--verbose");
     }
 
@@ -123,8 +143,10 @@ public sealed class ProgramArgumentRewritingTests
         string legacyName,
         string kebabName)
     {
+        // Act
         var actual = Program.NormalizeLegacyOptionNames(["run", legacyName, "value"]);
 
+        // Assert
         actual.Should().Equal("run", kebabName, "value");
     }
 
@@ -134,32 +156,40 @@ public sealed class ProgramArgumentRewritingTests
         string legacyName,
         string kebabName)
     {
+        // Act
         var actual = Program.NormalizeLegacyOptionNames([$"{legacyName}=a", $"{legacyName}:b"]);
 
+        // Assert
         actual.Should().Equal($"{kebabName}=a", $"{kebabName}:b");
     }
 
     [Fact]
     public void NormalizeLegacyOptionNames_IgnoresLetterCase()
     {
+        // Act
         var actual = Program.NormalizeLegacyOptionNames(["--PROJECTPATH", "."]);
 
+        // Assert
         actual.Should().Equal("--project-path", ".");
     }
 
     [Fact]
     public void NormalizeLegacyOptionNames_LeavesKebabNamesValuesAndCommandsAlone()
     {
+        // Arrange
         string[] args = ["cpm", "migrate", "--project-path", @"c:\repo", "--dry-run", "-p", "projectPath"];
 
+        // Act
         var actual = Program.NormalizeLegacyOptionNames(args);
 
+        // Assert
         actual.Should().Equal(args);
     }
 
     [Fact]
     public void LegacyOptionNames_MapOnlyToOptionNamesTheCliDefines()
     {
+        // Arrange
         var definedLongNames = typeof(ArgumentCommandConstants)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(x => x.IsLiteral)
@@ -167,6 +197,7 @@ public sealed class ProgramArgumentRewritingTests
             .Where(x => x.StartsWith("--", StringComparison.Ordinal))
             .ToList();
 
+        // Act + Assert
         Program.LegacyOptionNames.Values.Should().OnlyContain(x => definedLongNames.Contains(x));
     }
 
@@ -179,6 +210,7 @@ public sealed class ProgramArgumentRewritingTests
     [Fact]
     public void CommandNames_ContainsEveryTopLevelCommand()
     {
+        // Arrange
         // Sub-commands only ever appear after their branch name, which is itself recognised.
         string[] subCommands = ["collect", "cleanup-cache", "validate", "migrate"];
 
@@ -189,38 +221,47 @@ public sealed class ProgramArgumentRewritingTests
             .Except(subCommands, StringComparer.Ordinal)
             .Append(Atc.Console.Spectre.CommandConstants.NameOptionsFile);
 
+        // Act + Assert
         Program.CommandNames.Should().Contain(topLevelCommands);
     }
 
     [Fact]
     public void SetHelpArgumentIfNeeded_ReturnsHelp_WhenNoArgumentsGiven()
     {
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded([]);
 
+        // Assert
         actual.Should().Equal("-h");
     }
 
     [Fact]
     public void SetHelpArgumentIfNeeded_ReturnsCommandScopedHelp_WhenProjectPathMissing()
     {
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded(["sanity-check"]);
 
+        // Assert
         actual.Should().Equal("sanity-check", "-h");
     }
 
     [Fact]
     public void SetHelpArgumentIfNeeded_ReturnsBranchHelp_ForCpmCommandWithoutProjectPath()
     {
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded(["cpm", "migrate"]);
 
+        // Assert
         actual.Should().Equal("cpm", "migrate", "-h");
     }
 
     [Fact]
     public void SetHelpArgumentIfNeeded_ReturnsBranchHelp_ForCpmWithoutCommand()
     {
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded(["cpm"]);
 
+        // Assert
         actual.Should().Equal("cpm", "-h");
     }
 
@@ -233,30 +274,39 @@ public sealed class ProgramArgumentRewritingTests
         string second,
         string? third)
     {
+        // Arrange
         string[] args = third is null ? [first, second] : [first, second, third];
 
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal(args);
     }
 
     [Fact]
     public void SetHelpArgumentIfNeeded_LeavesCleanupCacheAlone_BecauseItNeedsNoProjectPath()
     {
+        // Arrange
         string[] args = ["analyzer-providers", "cleanup-cache"];
 
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal(args);
     }
 
     [Fact]
     public void SetHelpArgumentIfNeeded_LeavesArgumentsUntouched_WhenProjectPathGiven()
     {
+        // Arrange
         string[] args = ["run", "-p", @"c:\temp\MyProject"];
 
+        // Act
         var actual = Program.SetHelpArgumentIfNeeded(args);
 
+        // Assert
         actual.Should().Equal(args);
     }
 }

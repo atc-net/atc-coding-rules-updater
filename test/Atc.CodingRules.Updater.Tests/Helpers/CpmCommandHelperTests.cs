@@ -13,14 +13,17 @@ public sealed class CpmCommandHelperTests
         CpmMigrationOutcome outcome,
         int expected)
     {
+        // Act
         var actual = CpmCommandHelper.MapExitCode(outcome);
 
+        // Assert
         actual.Should().Be(expected == 0 ? ConsoleExitStatusCodes.Success : ConsoleExitStatusCodes.Failure);
     }
 
     [Fact]
     public async Task CreateOptions_ResolvesBuildFileAgainstProjectPath_AndDefaultsToRelease()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         var settings = new CpmMigrateCommandSettings
         {
@@ -28,8 +31,10 @@ public sealed class CpmCommandHelperTests
             BuildFile = new FlagValue<string> { IsSet = true, Value = "App.slnx" },
         };
 
+        // Act
         var actual = await CpmCommandHelper.CreateOptions(settings, workspace.Root, TestContext.Current.CancellationToken);
 
+        // Assert
         actual.RestoreTarget.Should().Be(Path.Combine(workspace.Root.FullName, "App.slnx"));
         actual.BuildConfiguration.Should().Be("Release");
     }
@@ -37,16 +42,19 @@ public sealed class CpmCommandHelperTests
     [Fact]
     public async Task CreateOptions_UsesBuildSettingsFromOptionsFile()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile(
             "atc-coding-rules-updater.json",
             """{ "projectTarget": "DotNet10", "buildFile": "My.slnx", "buildConfiguration": "Debug" }""");
 
+        // Act
         var actual = await CpmCommandHelper.CreateOptions(
             new CpmMigrateCommandSettings { ProjectPath = workspace.Root.FullName },
             workspace.Root,
             TestContext.Current.CancellationToken);
 
+        // Assert
         actual.RestoreTarget.Should().Be(Path.Combine(workspace.Root.FullName, "My.slnx"));
         actual.BuildConfiguration.Should().Be("Debug");
     }
@@ -54,6 +62,7 @@ public sealed class CpmCommandHelperTests
     [Fact]
     public async Task CreateOptions_TakesTheMigrateFlags()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         var settings = new CpmMigrateCommandSettings
         {
@@ -64,8 +73,10 @@ public sealed class CpmCommandHelperTests
             AllowDirty = true,
         };
 
+        // Act
         var actual = await CpmCommandHelper.CreateOptions(settings, workspace.Root, TestContext.Current.CancellationToken);
 
+        // Assert
         actual.Should().Match<CpmMigrationOptions>(x =>
             x.DryRun && x.UnifyVersions && x.SkipRestoreVerification && x.AllowDirty);
     }
@@ -73,6 +84,7 @@ public sealed class CpmCommandHelperTests
     [Fact]
     public async Task CreateOptions_AlwaysDryRuns_ForValidateSettings()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         var settings = new CpmCommandSettings
         {
@@ -80,8 +92,10 @@ public sealed class CpmCommandHelperTests
             UnifyVersions = true,
         };
 
+        // Act
         var actual = await CpmCommandHelper.CreateOptions(settings, workspace.Root, TestContext.Current.CancellationToken);
 
+        // Assert
         actual.DryRun.Should().BeTrue();
         actual.UnifyVersions.Should().BeTrue();
     }
@@ -89,13 +103,16 @@ public sealed class CpmCommandHelperTests
     [Fact]
     public void SerializeJson_ContainsOutcomeBlockersAndChangedFiles()
     {
+        // Arrange
         var plan = new CpmMigrationPlan
         {
             Blockers = [new CpmMigrationBlocker("FloatingVersion", "A uses 1.*", "/repo/A.csproj")],
         };
 
+        // Act
         var actual = CpmCommandHelper.SerializeJson(new CpmMigrationResult(CpmMigrationOutcome.Blocked, plan, []));
 
+        // Assert
         actual.Should().Contain("\"Outcome\": \"Blocked\"").And.Contain("FloatingVersion").And.Contain("\"ChangedFiles\"");
     }
 }

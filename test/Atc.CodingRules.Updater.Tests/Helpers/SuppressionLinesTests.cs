@@ -5,6 +5,7 @@ public sealed class SuppressionLinesTests
     [Fact]
     public void GetSuppressionLines_EmitsOneLinePerCode_WhenTwoProvidersDocumentTheSameCode()
     {
+        // Arrange
         // The rule sets currently have no overlapping codes, but nothing enforces that. If a
         // code ever appears in two providers, the .editorconfig must not end up with the same
         // dotnet_diagnostic key twice.
@@ -19,8 +20,10 @@ public sealed class SuppressionLinesTests
             ["CS1998"] = 3,
         };
 
+        // Act
         var actual = TemporarySuppressionHelper.GetSuppressionLines(providers, buildResult);
 
+        // Assert
         actual.SelectMany(x => x.Item2)
             .Should().ContainSingle(x => x.Contains("dotnet_diagnostic.CS1998.severity", StringComparison.Ordinal));
     }
@@ -28,6 +31,7 @@ public sealed class SuppressionLinesTests
     [Fact]
     public void GetSuppressionLines_GroupsKnownCodesUnderTheirProvider()
     {
+        // Arrange
         var providers = new List<AnalyzerProviderBaseRuleData>
         {
             CreateProvider("Provider.A", "CA1303"),
@@ -38,14 +42,17 @@ public sealed class SuppressionLinesTests
             ["CA1303"] = 1,
         };
 
+        // Act
         var actual = TemporarySuppressionHelper.GetSuppressionLines(providers, buildResult);
 
+        // Assert
         actual.Should().ContainSingle(x => x.Item1.Equals("Provider.A", StringComparison.Ordinal));
     }
 
     [Fact]
     public void GetSuppressionLines_PutsUnrecognizedCodesUnderUnknown()
     {
+        // Arrange
         var providers = new List<AnalyzerProviderBaseRuleData>
         {
             CreateProvider("Provider.A", "CA1303"),
@@ -56,8 +63,10 @@ public sealed class SuppressionLinesTests
             ["ZZ9999"] = 2,
         };
 
+        // Act
         var actual = TemporarySuppressionHelper.GetSuppressionLines(providers, buildResult);
 
+        // Assert
         actual.Should().ContainSingle(x => x.Item1.Equals("Unknown", StringComparison.Ordinal));
         actual.SelectMany(x => x.Item2)
             .Should().ContainSingle(x => x.Contains("ZZ9999", StringComparison.Ordinal)

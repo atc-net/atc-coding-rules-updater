@@ -35,11 +35,14 @@ public sealed class ProjectHelperIntegrationTests
     [Fact]
     public async Task Run_OnCpmRepository_MovesVersionsIntoPackagesProps()
     {
+        // Arrange
         using var workspace = CreateCpmRepository();
         using var logger = testOutput.BuildLogger();
 
+        // Act
         var summary = await ProjectHelper.HandleFiles(logger, workspace.Root, Options(workspace), TestContext.Current.CancellationToken);
 
+        // Assert
         summary.CentralPackageManagement.Should().BeTrue();
         PackageItemParser.Parse(workspace.ReadFile("test/Directory.Build.props"))!
             .Should().NotBeEmpty().And.OnlyContain(x => x.Version == null);
@@ -56,12 +59,14 @@ public sealed class ProjectHelperIntegrationTests
     [Fact]
     public async Task Run_OnCpmRepository_RestoresAsWellAsTheNonCpmLayout()
     {
+        // Arrange
         using var cpm = CreateCpmRepository();
         using var nonCpm = new TestWorkspace();
         nonCpm.WriteFile("test/App.Tests/App.Tests.csproj", TestProject);
         using var logger = testOutput.BuildLogger();
         var cancellationToken = TestContext.Current.CancellationToken;
 
+        // Act
         await ProjectHelper.HandleFiles(logger, nonCpm.Root, Options(nonCpm), cancellationToken);
         await ProjectHelper.HandleFiles(logger, cpm.Root, Options(cpm), cancellationToken);
 
@@ -69,6 +74,7 @@ public sealed class ProjectHelperIntegrationTests
         var cpmRestore = await DotnetCli.Run(cpm.Root, "restore", "test/App.Tests/App.Tests.csproj");
         testOutput.WriteLine(cpmRestore.Output);
 
+        // Assert
         cpmRestore.Output.Should().NotContain("NU1008").And.NotContain("NU1010");
         RestoreErrors(cpmRestore.Output).Should().BeSubsetOf(RestoreErrors(nonCpmRestore.Output));
 
@@ -81,13 +87,16 @@ public sealed class ProjectHelperIntegrationTests
     [Fact]
     public async Task Run_OnCpmRepository_ChangesNothingTheSecondTime()
     {
+        // Arrange
         using var workspace = CreateCpmRepository();
         using var logger = testOutput.BuildLogger();
         await ProjectHelper.HandleFiles(logger, workspace.Root, Options(workspace), TestContext.Current.CancellationToken);
         var packagesPropsAfterFirstRun = workspace.ReadFile("Directory.Packages.props");
 
+        // Act
         var second = await ProjectHelper.HandleFiles(logger, workspace.Root, Options(workspace), TestContext.Current.CancellationToken);
 
+        // Assert
         second.HasChanges.Should().BeFalse();
         workspace.ReadFile("Directory.Packages.props").Should().Be(packagesPropsAfterFirstRun);
     }
@@ -95,18 +104,23 @@ public sealed class ProjectHelperIntegrationTests
     [Fact]
     public async Task Run_OnCpmRepository_DryRunReportsWhatTheRealRunDoes_AndWritesNothing()
     {
+        // Arrange
         using var workspace = CreateCpmRepository();
         using var logger = testOutput.BuildLogger();
         var dryRunOptions = Options(workspace);
         dryRunOptions.DryRun = true;
 
+        // Act
         var dryRun = await ProjectHelper.HandleFiles(logger, workspace.Root, dryRunOptions, TestContext.Current.CancellationToken);
 
+        // Assert
         workspace.ReadFile("Directory.Packages.props").Should().Be(PackagesProps);
         workspace.FileExists("test/Directory.Build.props").Should().BeFalse();
 
+        // Act
         var real = await ProjectHelper.HandleFiles(logger, workspace.Root, Options(workspace), TestContext.Current.CancellationToken);
 
+        // Assert
         dryRun.Files.Select(x => (x.Area, x.File, x.Outcome))
             .Should().Equal(real.Files.Select(x => (x.Area, x.File, x.Outcome)));
     }
@@ -114,14 +128,17 @@ public sealed class ProjectHelperIntegrationTests
     [Fact]
     public async Task Run_OnNonCpmRepository_BehavesAsBefore()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("test/App.Tests/App.Tests.csproj", TestProject);
         using var logger = testOutput.BuildLogger();
         var options = Options(workspace);
         options.UseLatestMinorNugetVersion = false;
 
+        // Act
         var summary = await ProjectHelper.HandleFiles(logger, workspace.Root, options, TestContext.Current.CancellationToken);
 
+        // Assert
         summary.CentralPackageManagement.Should().BeNull();
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();
         logger.Entries.Should().ContainSingle(x => x.Message.Contains("cpm migrate", StringComparison.Ordinal));

@@ -25,9 +25,11 @@ public sealed class SuppressionDiagnosticCollectionTests
     [Fact]
     public async Task CollectDiagnosticsForSuppressions_SeesViolationsInProjectsThatDependOnAFailingOne()
     {
+        // Arrange
         var fixture = CreateFixture(nameof(CollectDiagnosticsForSuppressions_SeesViolationsInProjectsThatDependOnAFailingOne));
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
+        // Act
         // What the tool used to do: collect errors from a build that stops at the first failure.
         var errorsPass = await DotnetBuildHelper.BuildAndCollectErrors(
             logger,
@@ -50,6 +52,7 @@ public sealed class SuppressionDiagnosticCollectionTests
             SuppressionBuildOptions.Default,
             TestContext.Current.CancellationToken);
 
+        // Assert
         var errorsFound = errorsPass.GetValueOrDefault("CS0219");
         var warningsFound = warningsPass.GetValueOrDefault("CS0219");
 

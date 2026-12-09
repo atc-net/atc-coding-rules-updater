@@ -15,10 +15,13 @@ public sealed class ProgramProcessTests
     [Fact]
     public async Task CpmHelp_ListsValidateAndMigrate()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
 
+        // Act
         var (exitCode, output) = await RunCli(workspace, "cpm", "--help");
 
+        // Assert
         exitCode.Should().Be(0);
         output.Should().Contain("validate").And.Contain("migrate");
     }
@@ -26,11 +29,14 @@ public sealed class ProgramProcessTests
     [Fact]
     public async Task CpmValidate_WithDotProjectPath_RunsTheValidateCommand()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/App/App.csproj", MigratableProject);
 
+        // Act
         var (exitCode, output) = await RunCli(workspace, "cpm", "validate", "-p", ".", "--json");
 
+        // Assert
         output.Should().NotContain("Unknown command");
         exitCode.Should().Be(0);
         output.Should().Contain("\"Outcome\": \"DryRun\"");
@@ -101,10 +107,13 @@ public sealed class ProgramProcessTests
     [Fact]
     public async Task SanityCheck_AcceptsTheReleasedCamelCaseOptionNames()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
 
+        // Act
         var (exitCode, output) = await RunCli(workspace, "sanity-check", "--projectPath", workspace.Root.FullName, "--projectTarget", "DotNet10", "--json");
 
+        // Assert
         exitCode.Should().Be(0, output);
         output.TrimStart().Should().StartWith("[");
     }
@@ -112,10 +121,13 @@ public sealed class ProgramProcessTests
     [Fact]
     public async Task RunHelp_DocumentsOnlyKebabCaseOptionNames()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
 
+        // Act
         var (exitCode, output) = await RunCli(workspace, "run", "--help");
 
+        // Assert
         exitCode.Should().Be(0);
         output.Should().Contain("--project-path").And.Contain("--options-path");
         output.Should().NotContain("--projectPath").And.NotContain("--optionsPath");

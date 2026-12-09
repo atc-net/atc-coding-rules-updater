@@ -19,6 +19,7 @@ public sealed class HttpClientHelperTests
     [Fact]
     public void Prefetch_MakesSubsequentGetAsStringServeFromCache()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         var urls = new[]
@@ -28,8 +29,10 @@ public sealed class HttpClientHelperTests
             $"{BaseUrl}/test/.editorconfig",
         };
 
+        // Act
         HttpClientHelper.Prefetch(logger, urls, TestContext.Current.CancellationToken);
 
+        // Assert
         // Every URL is already cached, so these must not log a download.
         using var afterLogger = testOutput.BuildLogger(LogLevel.Trace);
 
@@ -46,13 +49,16 @@ public sealed class HttpClientHelperTests
     [Fact]
     public void Prefetch_IgnoresDuplicateAndEmptyUrls()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         var url = $"{BaseUrl}/.editorconfig";
 
+        // Act
         // Must not throw on empty entries, and must not fetch the same URL twice.
         HttpClientHelper.Prefetch(logger, [url, url, string.Empty], TestContext.Current.CancellationToken);
 
+        // Assert
         HttpClientHelper.GetAsString(logger, url, displayName: url, TestContext.Current.CancellationToken)
             .Should().NotBeEmpty();
     }

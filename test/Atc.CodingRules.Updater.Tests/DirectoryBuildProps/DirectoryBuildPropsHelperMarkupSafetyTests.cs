@@ -30,6 +30,7 @@ public sealed class DirectoryBuildPropsHelperMarkupSafetyTests
         string packageId,
         string version)
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         var fileContent = $"""
@@ -40,8 +41,10 @@ public sealed class DirectoryBuildPropsHelperMarkupSafetyTests
             </Project>
             """;
 
+        // Act
         DirectoryBuildPropsHelper.GetPackageReferencesThatNeedsToBeUpdated(logger, fileContent);
 
+        // Assert
         var skipMessages = logger.Entries
             .Select(x => x.Message)
             .Where(x => x.Contains("Skipping", StringComparison.Ordinal))

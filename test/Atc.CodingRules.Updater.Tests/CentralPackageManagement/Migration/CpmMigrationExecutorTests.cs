@@ -25,12 +25,15 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_ReportsAlreadyMigrated_AndWritesNothing()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", "<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>");
         var environment = new FakeMigrationEnvironment();
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.AlreadyMigrated);
         environment.RestoreCalls.Should().Be(0);
     }
@@ -38,12 +41,15 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_ReportsBlocked_AndWritesNothing_WhenPlanHasBlockers()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/App/App.csproj", ProjectContent.Replace("3.0.186", "3.*", StringComparison.Ordinal));
         var environment = new FakeMigrationEnvironment();
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Blocked);
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();
     }
@@ -51,11 +57,14 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_Blocks_WhenWorkingTreeIsDirty()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment { IsClean = false };
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Blocked);
         actual.Plan.Blockers.Should().ContainSingle(x => x.Code == "DirtyWorkingTree");
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();
@@ -64,35 +73,44 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_Blocks_WhenNotAGitRepository()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment { IsClean = null };
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Plan.Blockers.Should().ContainSingle(x => x.Code == "NotAGitRepository");
     }
 
     [Fact]
     public async Task Execute_Migrates_WhenDirtyTreeIsAllowed()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment { IsClean = false };
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore);
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions { AllowDirty = true });
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Migrated);
     }
 
     [Fact]
     public async Task Execute_DryRun_WritesNothing_AndDoesNotRestore()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment { IsClean = false };
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions { DryRun = true });
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.DryRun);
         actual.Plan.FileChanges.Should().NotBeEmpty();
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();
@@ -103,12 +121,15 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_Blocks_WhenBaselineRestoreFails()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore with { ExitCode = 1 });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Blocked);
         actual.Plan.Blockers.Should().ContainSingle(x => x.Code == "BaselineRestoreFailed");
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();
@@ -117,6 +138,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_Blocks_WhenAProjectIsNotCoveredByTheRestore()
     {
+        // Arrange
         // Directory.Packages.props and GlobalPackageReference reach every project under the
         // root, so a project the restore never saw could change without being verified.
         using var workspace = CreateRepository();
@@ -124,8 +146,10 @@ public sealed class CpmMigrationExecutorTests
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Blocked);
         actual.Plan.Blockers.Should().ContainSingle(x => x.Code == "ProjectNotCoveredByRestore")
             .Which.Message.Should().Contain("Script.csproj");
@@ -136,13 +160,16 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_WritesPlannedFiles_WhenRestoreIsUnchanged()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore);
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Migrated);
         environment.RestoreCalls.Should().Be(2);
         workspace.ReadFile("src/App/App.csproj").Should().Contain("<PackageReference Include=\"Atc\" />");
@@ -152,6 +179,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_RollsBack_WhenAProjectGainsAPackage()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
@@ -163,8 +191,10 @@ public sealed class CpmMigrationExecutorTests
             },
         });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         actual.Differences.Should().ContainSingle().Which.Should().Contain("AsyncFixer/2.1.0");
         AssertRolledBack(workspace);
@@ -173,6 +203,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_RollsBack_WhenAVersionChanges()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
@@ -184,8 +215,10 @@ public sealed class CpmMigrationExecutorTests
             },
         });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         AssertRolledBack(workspace);
     }
@@ -193,6 +226,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_RollsBack_WhenRestoreRaisesANewWarning()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
@@ -201,8 +235,10 @@ public sealed class CpmMigrationExecutorTests
             Warnings = new HashSet<string>(StringComparer.Ordinal) { "NU1507: There are 2 package sources defined in your configuration." },
         });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         actual.Differences.Should().ContainSingle().Which.Should().Contain("NU1507");
         AssertRolledBack(workspace);
@@ -211,13 +247,16 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_RollsBack_WhenRestoreFailsAfterWriting()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore with { ExitCode = 1 });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         AssertRolledBack(workspace);
     }
@@ -225,6 +264,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_RollsBackByteForByte_IncludingAByteOrderMark()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         var project = Path.Combine(workspace.Root.FullName, "src", "App", "App.csproj");
         Directory.CreateDirectory(Path.GetDirectoryName(project)!);
@@ -234,8 +274,10 @@ public sealed class CpmMigrationExecutorTests
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore with { ExitCode = 1 });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         (await File.ReadAllBytesAsync(project, TestContext.Current.CancellationToken)).Should().Equal(original);
     }
@@ -243,6 +285,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_KeepsAByteOrderMark_WhenMigrating()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         var project = Path.Combine(workspace.Root.FullName, "src", "App", "App.csproj");
         Directory.CreateDirectory(Path.GetDirectoryName(project)!);
@@ -251,14 +294,17 @@ public sealed class CpmMigrationExecutorTests
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore);
 
+        // Act
         await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         (await File.ReadAllBytesAsync(project, TestContext.Current.CancellationToken)).Take(3).Should().Equal(0xEF, 0xBB, 0xBF);
     }
 
     [Fact]
     public async Task Execute_ReportsIt_WhenTheWorkingTreeIsNotCleanAfterRollback()
     {
+        // Arrange
         // Restore can rewrite tracked files the migration never backed up (packages.lock.json).
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
@@ -267,8 +313,10 @@ public sealed class CpmMigrationExecutorTests
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore with { ExitCode = 1 });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions());
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         actual.Differences.Should().Contain(x => x.Contains("git status", StringComparison.Ordinal));
     }
@@ -276,11 +324,14 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_SkipsRestore_WhenVerificationIsSkipped()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions { SkipRestoreVerification = true });
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Migrated);
         environment.RestoreCalls.Should().Be(0);
     }
@@ -288,6 +339,7 @@ public sealed class CpmMigrationExecutorTests
     [Fact]
     public async Task Execute_IgnoresPackageChanges_ButNotWarnings_WhenUnifyingVersions()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
@@ -299,21 +351,26 @@ public sealed class CpmMigrationExecutorTests
             },
         });
 
+        // Act
         var actual = await Execute(workspace, environment, new CpmMigrationOptions { UnifyVersions = true });
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Migrated);
     }
 
     [Fact]
     public async Task Execute_PassesBuildConfigurationAndTarget_ToRestore()
     {
+        // Arrange
         using var workspace = CreateRepository();
         var environment = new FakeMigrationEnvironment();
         environment.Snapshots.Enqueue(CleanRestore);
         environment.Snapshots.Enqueue(CleanRestore);
 
+        // Act
         await Execute(workspace, environment, new CpmMigrationOptions { RestoreTarget = "My.slnx", BuildConfiguration = "Debug" });
 
+        // Assert
         environment.LastRestoreTarget.Should().Be("My.slnx");
         environment.LastConfiguration.Should().Be("Debug");
     }

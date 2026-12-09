@@ -18,6 +18,7 @@ public sealed class DirectoryBuildPropsDriftTests
     [Fact]
     public void GetDrift_ListsPackageAddedUpstream()
     {
+        // Arrange
         const string upstream = """
             <Project>
               <PropertyGroup>
@@ -32,8 +33,10 @@ public sealed class DirectoryBuildPropsDriftTests
             </Project>
             """;
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(upstream, LocalContent);
 
+        // Assert
         actual.PackageReferencesOnlyUpstream.Should().Equal("Meziantou.Analyzer");
         actual.PackageReferencesOnlyLocal.Should().BeEmpty();
     }
@@ -41,6 +44,7 @@ public sealed class DirectoryBuildPropsDriftTests
     [Fact]
     public void GetDrift_ListsPackageRemovedUpstream()
     {
+        // Arrange
         const string upstream = """
             <Project>
               <ItemGroup>
@@ -49,8 +53,10 @@ public sealed class DirectoryBuildPropsDriftTests
             </Project>
             """;
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(upstream, LocalContent);
 
+        // Assert
         actual.PackageReferencesOnlyLocal.Should().Equal("SonarAnalyzer.CSharp");
         actual.PackageReferencesOnlyUpstream.Should().BeEmpty();
     }
@@ -58,6 +64,7 @@ public sealed class DirectoryBuildPropsDriftTests
     [Fact]
     public void GetDrift_ListsPropertyAddedUpstream()
     {
+        // Arrange
         const string upstream = """
             <Project>
               <PropertyGroup>
@@ -72,14 +79,17 @@ public sealed class DirectoryBuildPropsDriftTests
             </Project>
             """;
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(upstream, LocalContent);
 
+        // Assert
         actual.PropertiesOnlyUpstream.Should().Equal("EnforceCodeStyleInBuild");
     }
 
     [Fact]
     public void GetDrift_IgnoresValueDifferences_BecauseLocalValuesAreIntentional()
     {
+        // Arrange
         // Same property and package names throughout; only the values differ. The local
         // OrganizationName and the older Sonar version must not be reported as drift.
         const string upstream = """
@@ -95,16 +105,20 @@ public sealed class DirectoryBuildPropsDriftTests
             </Project>
             """;
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(upstream, LocalContent);
 
+        // Assert
         actual.HasDrift.Should().BeFalse();
     }
 
     [Fact]
     public void GetDrift_ReturnsEmpty_WhenContentIsNotValidXml()
     {
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift("<Project>", LocalContent);
 
+        // Assert
         actual.HasDrift.Should().BeFalse();
     }
 }

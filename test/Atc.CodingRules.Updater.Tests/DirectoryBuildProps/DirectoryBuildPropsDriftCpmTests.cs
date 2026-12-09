@@ -17,26 +17,33 @@ public sealed class DirectoryBuildPropsDriftCpmTests
     [Fact]
     public void GetDrift_DoesNotReportAnalyzers_WhenTheyAreGlobalPackageReferences()
     {
+        // Arrange
         string[] globalIds = ["Atc.Analyzer", "AsyncFixer", "Meziantou.Analyzer", "StyleCop.Analyzers", "SonarAnalyzer.CSharp"];
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(TestFixtures.DistributionRootProps(), LocalRootWithoutAnalyzers, globalIds);
 
+        // Assert
         actual.PackageReferencesOnlyUpstream.Should().BeEmpty();
     }
 
     [Fact]
     public void GetDrift_StillReportsAnalyzersThatAreNotDeclaredAnywhere()
     {
+        // Arrange
         string[] globalIds = ["AsyncFixer"];
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(TestFixtures.DistributionRootProps(), LocalRootWithoutAnalyzers, globalIds);
 
+        // Assert
         actual.PackageReferencesOnlyUpstream.Should().Contain("Meziantou.Analyzer").And.NotContain("AsyncFixer");
     }
 
     [Fact]
     public void GetDrift_ReportsOnlyRealPackageSetDifferences_ForVersionlessTestProps()
     {
+        // Arrange
         const string localTest = """
             <Project>
               <ItemGroup>
@@ -50,8 +57,10 @@ public sealed class DirectoryBuildPropsDriftCpmTests
             </Project>
             """;
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetDrift(TestFixtures.DistributionTestProps(), localTest, []);
 
+        // Assert
         actual.PackageReferencesOnlyUpstream.Should().Equal("xunit.runner.visualstudio", "xunit.v3.mtp-v2");
         actual.PackageReferencesOnlyLocal.Should().Equal("xunit.v3");
     }

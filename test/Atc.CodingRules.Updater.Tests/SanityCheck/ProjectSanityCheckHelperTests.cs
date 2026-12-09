@@ -14,6 +14,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_DoesNotThrow_OnCleanProject()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_DoesNotThrow_OnCleanProject));
         WritePropsFile(
             directory,
@@ -39,6 +40,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_LogsWarning_WhenOrganizationNamePlaceholderRemains()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_LogsWarning_WhenOrganizationNamePlaceholderRemains));
         WritePropsFile(
             directory,
@@ -51,12 +53,14 @@ public sealed class ProjectSanityCheckHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         ProjectSanityCheckHelper.CheckFiles(
             throwIf: false,
             logger,
             directory,
             SupportedProjectTargetType.DotNet10);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("OrganizationName", StringComparison.Ordinal)
                                     && x.Message.Contains("not set yet", StringComparison.Ordinal));
@@ -65,6 +69,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_LogsWarning_WhenRepositoryNamePlaceholderRemains()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_LogsWarning_WhenRepositoryNamePlaceholderRemains));
         WritePropsFile(
             directory,
@@ -77,12 +82,14 @@ public sealed class ProjectSanityCheckHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         ProjectSanityCheckHelper.CheckFiles(
             throwIf: false,
             logger,
             directory,
             SupportedProjectTargetType.DotNet10);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("RepositoryName", StringComparison.Ordinal)
                                     && x.Message.Contains("not set yet", StringComparison.Ordinal));
@@ -91,6 +98,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_Throws_OnDotNet5_WhenCsProjEnablesNetAnalyzers()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_Throws_OnDotNet5_WhenCsProjEnablesNetAnalyzers));
         WritePropsFile(
             directory,
@@ -115,12 +123,14 @@ public sealed class ProjectSanityCheckHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         Action act = () => ProjectSanityCheckHelper.CheckFiles(
             throwIf: true,
             logger,
             directory,
             SupportedProjectTargetType.DotNet5);
 
+        // Assert
         act.Should().Throw<DataException>()
             .WithMessage("*EnableNETAnalyzers*");
     }
@@ -128,6 +138,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_DoesNotThrow_WhenThrowIfFalse_EvenWithViolations()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_DoesNotThrow_WhenThrowIfFalse_EvenWithViolations));
         WritePropsFile(
             directory,
@@ -166,6 +177,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFilesAndCollect_ReturnsEmpty_OnCleanProject()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFilesAndCollect_ReturnsEmpty_OnCleanProject));
         WritePropsFile(
             directory,
@@ -176,14 +188,17 @@ public sealed class ProjectSanityCheckHelperTests
             "  </PropertyGroup>",
             "</Project>");
 
+        // Act
         var result = ProjectSanityCheckHelper.CheckFilesAndCollect(directory, SupportedProjectTargetType.DotNet10);
 
+        // Assert
         result.Should().BeEmpty();
     }
 
     [Fact]
     public void CheckFilesAndCollect_ReportsWarnings_ForUnfilledPlaceholders()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFilesAndCollect_ReportsWarnings_ForUnfilledPlaceholders));
         WritePropsFile(
             directory,
@@ -194,8 +209,10 @@ public sealed class ProjectSanityCheckHelperTests
             "  </PropertyGroup>",
             "</Project>");
 
+        // Act
         var result = ProjectSanityCheckHelper.CheckFilesAndCollect(directory, SupportedProjectTargetType.DotNet10);
 
+        // Assert
         result.Should().HaveCount(2);
         result.Should().Contain(d => d.Severity == SanityCheckSeverity.Warning && d.Code == "MissingOrganizationName");
         result.Should().Contain(d => d.Severity == SanityCheckSeverity.Warning && d.Code == "MissingRepositoryName");
@@ -204,6 +221,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFilesAndCollect_ReportsErrors_ForEnableNetAnalyzersOnDotNet5()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFilesAndCollect_ReportsErrors_ForEnableNetAnalyzersOnDotNet5));
         WritePropsFile(
             directory,
@@ -226,8 +244,10 @@ public sealed class ProjectSanityCheckHelperTests
                 "  </PropertyGroup>",
                 "</Project>"));
 
+        // Act
         var result = ProjectSanityCheckHelper.CheckFilesAndCollect(directory, SupportedProjectTargetType.DotNet5);
 
+        // Assert
         result.Should().Contain(d =>
             d.Severity == SanityCheckSeverity.Error
             && d.Code == "EnableNETAnalyzers"
@@ -238,6 +258,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_ReturnsErrorDiagnostics_WhenNotThrowing()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_ReturnsErrorDiagnostics_WhenNotThrowing));
         WritePropsFile(
             directory,
@@ -262,12 +283,14 @@ public sealed class ProjectSanityCheckHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         var result = ProjectSanityCheckHelper.CheckFiles(
             throwIf: false,
             logger,
             directory,
             SupportedProjectTargetType.DotNet5);
 
+        // Assert
         result.Should().Contain(d =>
             d.Severity == SanityCheckSeverity.Error
             && d.Code == "EnableNETAnalyzers");
@@ -276,6 +299,7 @@ public sealed class ProjectSanityCheckHelperTests
     [Fact]
     public void CheckFiles_ReturnsEmpty_OnCleanProject()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(CheckFiles_ReturnsEmpty_OnCleanProject));
         WritePropsFile(
             directory,
@@ -288,12 +312,14 @@ public sealed class ProjectSanityCheckHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         var result = ProjectSanityCheckHelper.CheckFiles(
             throwIf: false,
             logger,
             directory,
             SupportedProjectTargetType.DotNet10);
 
+        // Assert
         result.Should().BeEmpty();
     }
 

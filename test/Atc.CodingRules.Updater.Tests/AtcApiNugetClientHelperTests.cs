@@ -10,24 +10,30 @@ public sealed class AtcApiNugetClientHelperTests
     [Fact]
     public void BuildPackageUri_OmitsInvalidateCache_ByDefault()
     {
+        // Act
         var actual = AtcApiNugetClientHelper.BuildPackageUri("Meziantou.Analyzer", forceRefresh: false);
 
+        // Assert
         actual.Query.Should().Be("?packageId=Meziantou.Analyzer");
     }
 
     [Fact]
     public void BuildPackageUri_AddsInvalidateCache_WhenForcingRefresh()
     {
+        // Act
         var actual = AtcApiNugetClientHelper.BuildPackageUri("Meziantou.Analyzer", forceRefresh: true);
 
+        // Assert
         actual.Query.Should().Be("?packageId=Meziantou.Analyzer&invalidateCache=true");
     }
 
     [Fact]
     public void BuildPackageUri_EscapesPackageId()
     {
+        // Act
         var actual = AtcApiNugetClientHelper.BuildPackageUri("Some Package&x", forceRefresh: false);
 
+        // Assert
         actual.Query.Should().NotContain(" ");
         actual.Query.Should().Contain("Some%20Package%26x");
     }

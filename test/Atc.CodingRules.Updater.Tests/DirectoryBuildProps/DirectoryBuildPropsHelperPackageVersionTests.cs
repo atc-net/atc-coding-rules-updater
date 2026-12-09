@@ -25,6 +25,7 @@ public sealed class DirectoryBuildPropsHelperPackageVersionTests
         string packageId,
         string version)
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         var fileContent = $"""
@@ -35,8 +36,10 @@ public sealed class DirectoryBuildPropsHelperPackageVersionTests
             </Project>
             """;
 
+        // Act
         var actual = DirectoryBuildPropsHelper.GetPackageReferencesThatNeedsToBeUpdated(logger, fileContent);
 
+        // Assert
         actual.Should().BeEmpty();
         logger.Entries
             .Should().Contain(x => x.Message.Contains(packageId, StringComparison.Ordinal)
@@ -51,6 +54,7 @@ public sealed class DirectoryBuildPropsHelperPackageVersionTests
     [Fact]
     public void GetPackageReferencesThatNeedsToBeUpdated_SeesPackageReferences_WhenPropsFileHasMsBuildNamespace()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         const string fileContent = """
@@ -62,8 +66,10 @@ public sealed class DirectoryBuildPropsHelperPackageVersionTests
             </Project>
             """;
 
+        // Act
         DirectoryBuildPropsHelper.GetPackageReferencesThatNeedsToBeUpdated(logger, fileContent);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("StyleCop.Analyzers", StringComparison.Ordinal));
     }
@@ -71,6 +77,7 @@ public sealed class DirectoryBuildPropsHelperPackageVersionTests
     [Fact]
     public void GetPackageReferencesThatNeedsToBeUpdated_SeesPackageReferences_WhenVersionIsAChildElement()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         const string fileContent = """
@@ -83,8 +90,10 @@ public sealed class DirectoryBuildPropsHelperPackageVersionTests
             </Project>
             """;
 
+        // Act
         DirectoryBuildPropsHelper.GetPackageReferencesThatNeedsToBeUpdated(logger, fileContent);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("ChildVersionPackage", StringComparison.Ordinal));
     }

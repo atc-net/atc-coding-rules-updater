@@ -19,11 +19,14 @@ public sealed class AnalyzerProviderBaseMarkupTests
     [Fact]
     public async Task CollectBaseRules_EmitsNoSpectreMarkup_WhenMarkupIsDisabled()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
         var provider = new FakeAnalyzerProvider(logger, logWithAnsiConsoleMarkup: false);
 
+        // Act
         await provider.CollectBaseRules(ProviderCollectingMode.ReCollect);
 
+        // Assert
         logger.Entries
             .Should().NotContain(x => x.Message.Contains("[green]", StringComparison.Ordinal)
                                       || x.Message.Contains("[yellow]", StringComparison.Ordinal)
@@ -33,11 +36,14 @@ public sealed class AnalyzerProviderBaseMarkupTests
     [Fact]
     public async Task CollectBaseRules_EmitsSpectreMarkup_WhenMarkupIsEnabled()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
         var provider = new FakeAnalyzerProvider(logger, logWithAnsiConsoleMarkup: true);
 
+        // Act
         await provider.CollectBaseRules(ProviderCollectingMode.ReCollect);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("[green]", StringComparison.Ordinal));
     }
@@ -45,15 +51,18 @@ public sealed class AnalyzerProviderBaseMarkupTests
     [Fact]
     public async Task CollectBaseRules_ReportsSnapshotAge_WhenServingFromLocalCache()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger(LogLevel.Trace);
 
         // Seed the snapshot, then read it back through LocalCache.
         await new FakeAnalyzerProvider(logger, logWithAnsiConsoleMarkup: false)
             .CollectBaseRules(ProviderCollectingMode.ReCollect);
 
+        // Act
         var provider = new FakeAnalyzerProvider(logger, logWithAnsiConsoleMarkup: false);
         await provider.CollectBaseRules(ProviderCollectingMode.LocalCache);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("cached snapshot from", StringComparison.Ordinal)
                                    && x.Message.Contains(FakeAnalyzerProvider.Name, StringComparison.Ordinal));

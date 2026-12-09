@@ -29,11 +29,13 @@ public sealed class DirectoryBuildPropsHelperCpmTests
     [Fact]
     public void HandleFileWithCpm_CreatesVersionlessProps_AndCollectsRequiredEntries()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesProps);
         using var logger = testOutput.BuildLogger();
         var required = new List<CpmRequiredEntry>();
 
+        // Act
         var actual = DirectoryBuildPropsHelper.HandleFileWithCentralPackageManagement(
             logger,
             "test",
@@ -42,6 +44,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
             Detect(workspace),
             required);
 
+        // Assert
         actual.Outcome.Should().Be(FileUpdateOutcome.Created);
         PackageItemParser.Parse(workspace.ReadFile("test/Directory.Build.props"))!
             .Should().OnlyContain(x => x.Version == null);
@@ -51,11 +54,13 @@ public sealed class DirectoryBuildPropsHelperCpmTests
     [Fact]
     public void HandleFileWithCpm_DoesNotWrite_InDryRun_ButReportsTheSameOutcomeAndEntries()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesProps);
         using var logger = testOutput.BuildLogger();
         var required = new List<CpmRequiredEntry>();
 
+        // Act
         var actual = DirectoryBuildPropsHelper.HandleFileWithCentralPackageManagement(
             logger,
             "test",
@@ -65,6 +70,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
             required,
             dryRun: true);
 
+        // Assert
         actual.Outcome.Should().Be(FileUpdateOutcome.Created);
         workspace.FileExists("test/Directory.Build.props").Should().BeFalse();
         required.Should().HaveCount(7);
@@ -73,6 +79,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
     [Fact]
     public void HandleFileWithCpm_ReportsUnchanged_WhenLocalFileMatchesTranslatedContent()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesProps);
         var translated = CpmContentTransformer.Transform(TestFixtures.DistributionTestProps(), "test", supportsGlobalPackageReference: true);
@@ -80,6 +87,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
         using var logger = testOutput.BuildLogger();
         var required = new List<CpmRequiredEntry>();
 
+        // Act
         var actual = DirectoryBuildPropsHelper.HandleFileWithCentralPackageManagement(
             logger,
             "test",
@@ -88,6 +96,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
             Detect(workspace),
             required);
 
+        // Assert
         actual.Outcome.Should().Be(FileUpdateOutcome.Unchanged);
         required.Should().BeEmpty();
     }
@@ -95,6 +104,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
     [Fact]
     public void HandleFileWithCpm_NeverModifiesAnExistingFile_AndReportsNoAnalyzerDriftForGlobals()
     {
+        // Arrange
         const string localRoot = "<Project>\n  <PropertyGroup>\n    <OrganizationName>KL</OrganizationName>\n  </PropertyGroup>\n</Project>";
 
         using var workspace = new TestWorkspace();
@@ -103,6 +113,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
         using var logger = testOutput.BuildLogger();
         var required = new List<CpmRequiredEntry>();
 
+        // Act
         var actual = DirectoryBuildPropsHelper.HandleFileWithCentralPackageManagement(
             logger,
             "root",
@@ -111,6 +122,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
             Detect(workspace),
             required);
 
+        // Assert
         actual.Outcome.Should().Be(FileUpdateOutcome.Unchanged);
         workspace.ReadFile("Directory.Build.props").Should().Be(localRoot);
         actual.Drift.PackageReferencesOnlyUpstream.Should().BeEmpty();
@@ -120,6 +132,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
     [Fact]
     public void HandleFileWithCpm_SkipsCreation_WhenThereIsNoPackagesPropsToDeclareVersionsIn()
     {
+        // Arrange
         const string buildPropsWithFlag = "<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>";
 
         using var workspace = new TestWorkspace();
@@ -127,6 +140,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
         using var logger = testOutput.BuildLogger();
         var required = new List<CpmRequiredEntry>();
 
+        // Act
         var actual = DirectoryBuildPropsHelper.HandleFileWithCentralPackageManagement(
             logger,
             "test",
@@ -135,6 +149,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
             Detect(workspace),
             required);
 
+        // Assert
         actual.Outcome.Should().Be(FileUpdateOutcome.Skipped);
         workspace.FileExists("test/Directory.Build.props").Should().BeFalse();
         required.Should().BeEmpty();
@@ -143,11 +158,13 @@ public sealed class DirectoryBuildPropsHelperCpmTests
     [Fact]
     public void HandleFileWithCpm_CreatesRootPropsWithoutAnalyzers_AndRequiresGlobalReferences()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", "<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup></Project>");
         using var logger = testOutput.BuildLogger();
         var required = new List<CpmRequiredEntry>();
 
+        // Act
         DirectoryBuildPropsHelper.HandleFileWithCentralPackageManagement(
             logger,
             "root",
@@ -156,6 +173,7 @@ public sealed class DirectoryBuildPropsHelperCpmTests
             Detect(workspace),
             required);
 
+        // Assert
         PackageItemParser.Parse(workspace.ReadFile("Directory.Build.props"))!.Should().BeEmpty();
         required.Should().HaveCount(5).And.OnlyContain(x => x.ItemType == PackageItemType.GlobalPackageReference);
     }

@@ -19,11 +19,14 @@ public sealed class CentralPackageManagementHelperTests
     [Fact]
     public void Detect_IsNotEnabled_WhenRepositoryHasNoPackagesProps()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Build.props", "<Project />");
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.IsEnabled.Should().BeFalse();
         actual.HasPackagesPropsWithoutFlag.Should().BeFalse();
     }
@@ -31,11 +34,14 @@ public sealed class CentralPackageManagementHelperTests
     [Fact]
     public void Detect_IsEnabled_WhenPackagesPropsSetsFlag()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesPropsWithFlag);
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.IsEnabled.Should().BeTrue();
         actual.PackagesPropsFile!.Name.Should().Be("Directory.Packages.props");
     }
@@ -43,11 +49,14 @@ public sealed class CentralPackageManagementHelperTests
     [Fact]
     public void Detect_ReadsPackageVersionAndGlobalPackageReferenceEntries()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesPropsWithFlag);
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.Entries.Select(x => x.Id).Should().Equal("Atc", "AsyncFixer");
         actual.HasEntry("asyncfixer").Should().BeTrue();
     }
@@ -55,6 +64,7 @@ public sealed class CentralPackageManagementHelperTests
     [Fact]
     public void Detect_IsEnabled_WhenDirectoryBuildPropsSetsFlag()
     {
+        // Arrange
         const string buildProps = """
             <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
               <PropertyGroup>
@@ -67,19 +77,24 @@ public sealed class CentralPackageManagementHelperTests
         workspace.WriteFile("Directory.Build.props", buildProps);
         workspace.WriteFile("Directory.Packages.props", "<Project />");
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.IsEnabled.Should().BeTrue();
     }
 
     [Fact]
     public void Detect_IsNotEnabled_AndReportsIt_WhenPackagesPropsHasNoFlag()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", "<Project><ItemGroup><PackageVersion Include=\"Atc\" Version=\"1.0.0\" /></ItemGroup></Project>");
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.IsEnabled.Should().BeFalse();
         actual.HasPackagesPropsWithoutFlag.Should().BeTrue();
     }
@@ -87,24 +102,30 @@ public sealed class CentralPackageManagementHelperTests
     [Fact]
     public void Detect_IsNotEnabled_WhenFlagIsFalse()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile(
             "Directory.Packages.props",
             "<Project><PropertyGroup><ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally></PropertyGroup></Project>");
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.IsEnabled.Should().BeFalse();
     }
 
     [Fact]
     public void Detect_IsNotEnabled_WhenModeIsDisabled()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesPropsWithFlag);
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root, CentralPackageManagementMode.Disabled);
 
+        // Assert
         actual.IsEnabled.Should().BeFalse();
     }
 
@@ -116,24 +137,30 @@ public sealed class CentralPackageManagementHelperTests
         string sdkVersion,
         bool expected)
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesPropsWithFlag);
         workspace.WriteFile("global.json", $$"""{ "sdk": { "version": "{{sdkVersion}}" } }""");
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.SupportsGlobalPackageReference.Should().Be(expected);
     }
 
     [Fact]
     public void Detect_AssumesGlobalPackageReferenceSupport_WhenGlobalJsonPinsNoVersion()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("Directory.Packages.props", PackagesPropsWithFlag);
         workspace.WriteFile("global.json", """{ "sdk": { "rollForward": "latestMajor" } }""");
 
+        // Act
         var actual = CentralPackageManagementHelper.Detect(workspace.Root);
 
+        // Assert
         actual.SupportsGlobalPackageReference.Should().BeTrue();
     }
 }
