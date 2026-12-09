@@ -374,7 +374,7 @@ public static class TemporarySuppressionHelper
         }
     }
 
-    private static async Task CreateSuppressionsFileInTempPath(
+    internal static async Task CreateSuppressionsFileInTempPath(
         ILogger logger,
         DirectoryInfo temporarySuppressionsPath,
         bool temporarySuppressionAsExcel,
@@ -386,34 +386,9 @@ public static class TemporarySuppressionHelper
 
         if (temporarySuppressionAsExcel)
         {
-            ExcelPackage.License.SetNonCommercialOrganization("ATC-Net");
-
-            using var excelPackage = new ExcelPackage();
-
-            excelPackage.Workbook.Properties.Author = "ATC-CodingRules-Updater";
-            excelPackage.Workbook.Properties.Title = "Suppressions";
-            excelPackage.Workbook.Properties.Subject = "Suppressions";
-            excelPackage.Workbook.Properties.Created = DateTime.Now;
-
-            var worksheet = excelPackage.Workbook.Worksheets.Add("Sheet 1");
-
-            var rowNr = 1;
-            worksheet.Cells[rowNr, 1].Value = "Code";
-            worksheet.Cells[rowNr, 2].Value = "Occurrences";
-            worksheet.Cells[rowNr, 3].Value = "Message";
-            worksheet.Cells[rowNr, 4].Value = "HelpLink";
-            rowNr++;
-
-            rowNr = AddSuppressionLinesToWorksheet(worksheet, suppressionLinesPrAnalyzer, rowNr);
-
-            worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
-            worksheet.Cells["A1:D1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            worksheet.Cells["A1:D1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.CornflowerBlue);
-            worksheet.Cells["B2:B" + rowNr].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-            worksheet.View.FreezePanes(2, 1);
-
+            CreateSuppressionsExcelFile(temporarySuppressionsFile, suppressionLinesPrAnalyzer);
             logger.LogDebug($"{EmojisConstants.FileUpdated}   {temporarySuppressionsFile} updated");
-            await excelPackage.SaveAsAsync(new FileInfo(temporarySuppressionsFile));
+            return;
         }
 
         var suppressionsText = CreateSuppressionsText(suppressionLinesPrAnalyzer);
@@ -423,9 +398,39 @@ public static class TemporarySuppressionHelper
         await Atc.Helpers.FileHelper.WriteAllTextAsync(new FileInfo(temporarySuppressionsFile), suppressionsText);
     }
 
+    private static void CreateSuppressionsExcelFile(
+        string temporarySuppressionsFile,
+        IEnumerable<Tuple<string, List<string>>> suppressionLinesPrAnalyzer)
+    {
+        using var workbook = new XLWorkbook();
+
+        workbook.Properties.Author = "ATC-CodingRules-Updater";
+        workbook.Properties.Title = "Suppressions";
+        workbook.Properties.Subject = "Suppressions";
+        workbook.Properties.Created = DateTime.Now;
+
+        var worksheet = workbook.Worksheets.Add("Sheet 1");
+
+        var rowNr = 1;
+        worksheet.Cell(rowNr, 1).Value = "Code";
+        worksheet.Cell(rowNr, 2).Value = "Occurrences";
+        worksheet.Cell(rowNr, 3).Value = "Message";
+        worksheet.Cell(rowNr, 4).Value = "HelpLink";
+        rowNr++;
+
+        rowNr = AddSuppressionLinesToWorksheet(worksheet, suppressionLinesPrAnalyzer, rowNr);
+
+        worksheet.ColumnsUsed().AdjustToContents();
+        worksheet.Range("A1:D1").Style.Fill.BackgroundColor = XLColor.CornflowerBlue;
+        worksheet.Range("B2:B" + rowNr).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        worksheet.SheetView.FreezeRows(1);
+
+        workbook.SaveAs(temporarySuppressionsFile);
+    }
+
     [SuppressMessage("Design", "MA0051:Method is too long", Justification = "OK.")]
     private static int AddSuppressionLinesToWorksheet(
-        ExcelWorksheet worksheet,
+        IXLWorksheet worksheet,
         IEnumerable<Tuple<string, List<string>>> suppressionLinesPrAnalyzer,
         int rowNr)
     {
@@ -442,6 +447,7 @@ public static class TemporarySuppressionHelper
                 var code = sa[0]
                     .Replace("dotnet_diagnostic.", string.Empty, StringComparison.Ordinal)
                     .Replace(".severity = none", string.Empty, StringComparison.Ordinal)
+                    .Replace(".severity = suggestion", string.Empty, StringComparison.Ordinal)
                     .Trim();
 
                 var occurrenceAsTxt = sa[1]
@@ -481,10 +487,10 @@ public static class TemporarySuppressionHelper
                     message = "Unknown";
                 }
 
-                worksheet.Cells[rowNr, 1].Value = code;
-                worksheet.Cells[rowNr, 2].Value = occurrence;
-                worksheet.Cells[rowNr, 3].Value = message;
-                worksheet.Cells[rowNr, 4].Value = helpLink;
+                worksheet.Cell(rowNr, 1).Value = code;
+                worksheet.Cell(rowNr, 2).Value = occurrence;
+                worksheet.Cell(rowNr, 3).Value = message;
+                worksheet.Cell(rowNr, 4).Value = helpLink;
                 rowNr++;
             }
         }
