@@ -8,7 +8,6 @@ global using System.Globalization;
 global using System.Text;
 global using System.Text.Json;
 global using System.Text.Json.Serialization;
-
 global using Atc.CodingRules.AnalyzerProviders;
 global using Atc.CodingRules.AnalyzerProviders.Models;
 global using Atc.CodingRules.Updater.CentralPackageManagement;
@@ -32,11 +31,9 @@ global using Atc.Console.Spectre.Helpers;
 global using Atc.Console.Spectre.Logging;
 global using Atc.DotNet;
 global using Atc.Helpers;
-
+global using ClosedXML.Excel;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Logging.Abstractions;
-global using OfficeOpenXml;
-global using OfficeOpenXml.Style;
 global using Spectre.Console;
 global using Spectre.Console.Cli;
