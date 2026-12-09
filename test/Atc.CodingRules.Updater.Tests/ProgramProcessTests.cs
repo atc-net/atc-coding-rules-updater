@@ -53,6 +53,35 @@ public sealed class ProgramProcessTests
         output.Should().NotMatchRegex("[⠀-⣿]");
     }
 
+    [Fact]
+    public async Task UnknownOption_ExitsWithOne()
+    {
+        // Arrange
+        using var workspace = new TestWorkspace();
+        workspace.WriteFile("src/App/App.csproj", MigratableProject);
+
+        // Act
+        var (exitCode, output) = await RunCli(workspace, "cpm", "validate", "-p", ".", "--bogus");
+
+        // Assert
+        exitCode.Should().Be(1, output);
+        output.Should().Contain("Unknown option 'bogus'");
+    }
+
+    [Fact]
+    public async Task ValidationError_ExitsWithOne()
+    {
+        // Arrange
+        using var workspace = new TestWorkspace();
+
+        // Act
+        var (exitCode, output) = await RunCli(workspace, "cpm", "validate", "-p", string.Empty);
+
+        // Assert
+        exitCode.Should().Be(1, output);
+        output.Should().Contain("--project-path is not set.");
+    }
+
     [Theory]
     [InlineData("--version")]
     [InlineData("-v")]

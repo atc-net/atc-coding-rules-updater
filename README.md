@@ -226,6 +226,7 @@ version, not the minor — a package on `3.0.54` will be moved to the newest `3.
 **Exit codes:** `run` and `sanity-check` return `0` on success and `1` on failure. `sanity-check`
 returns `1` whenever any error-severity diagnostic is found, in both the default and `--json`
 output modes, so it can be used directly as a CI gate.
+Invalid arguments, such as an option the command does not have or a missing `--project-path`, also return `1`.
 
 #### Command <span style="color:yellow">sanity-check</span>
 ```powershell
