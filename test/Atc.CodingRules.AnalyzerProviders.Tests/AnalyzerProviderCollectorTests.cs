@@ -11,11 +11,13 @@ public sealed class AnalyzerProviderCollectorTests
     [Fact]
     public void ProviderName_MatchesTheStaticNameProperty_ForEveryProvider()
     {
+        // Arrange
         var providerTypes = typeof(AnalyzerProviderBase).Assembly
             .GetTypes()
             .Where(x => !x.IsAbstract && typeof(AnalyzerProviderBase).IsAssignableFrom(x))
             .ToList();
 
+        // Act + Assert
         providerTypes.Should().HaveCountGreaterThan(10);
 
         foreach (var providerType in providerTypes)

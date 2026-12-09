@@ -5,6 +5,7 @@ public sealed class PackageItemParserTests
     [Fact]
     public void Parse_ReadsIdAndVersion_FromPackageReferenceAttributes()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -13,8 +14,10 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle();
         actual![0].ItemType.Should().Be(PackageItemType.PackageReference);
         actual[0].Id.Should().Be("AsyncFixer");
@@ -25,6 +28,7 @@ public sealed class PackageItemParserTests
     [Fact]
     public void Parse_ReadsItems_WhenFileHasMsBuildNamespace()
     {
+        // Arrange
         const string content = """
             <?xml version="1.0" encoding="utf-8"?>
             <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
@@ -34,14 +38,17 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle().Which.Id.Should().Be("AsyncFixer");
     }
 
     [Fact]
     public void Parse_ReadsVersion_FromChildElement()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -52,8 +59,10 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle();
         actual![0].Version.Should().Be("2.1.0");
         actual[0].IsVersionChildElement.Should().BeTrue();
@@ -62,6 +71,7 @@ public sealed class PackageItemParserTests
     [Fact]
     public void Parse_ReturnsNullVersion_WhenReferenceIsVersionless()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -70,14 +80,17 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle().Which.Version.Should().BeNull();
     }
 
     [Fact]
     public void Parse_ReadsPackageVersionAndGlobalPackageReference()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -87,8 +100,10 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().HaveCount(2);
         actual![0].ItemType.Should().Be(PackageItemType.PackageVersion);
         actual[0].Id.Should().Be("Atc");
@@ -99,6 +114,7 @@ public sealed class PackageItemParserTests
     [Fact]
     public void Parse_CapturesItemGroupLabel()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup Label="Code Analyzers">
@@ -107,14 +123,17 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle().Which.ItemGroupLabel.Should().Be("Code Analyzers");
     }
 
     [Fact]
     public void Parse_MarksItemConditional_WhenItemHasCondition()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -123,14 +142,17 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle().Which.IsConditional.Should().BeTrue();
     }
 
     [Fact]
     public void Parse_MarksItemConditional_WhenItemGroupHasCondition()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
@@ -139,14 +161,17 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle().Which.IsConditional.Should().BeTrue();
     }
 
     [Fact]
     public void Parse_ReadsIdFromUpdate_AndMarksIsUpdate()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -155,8 +180,10 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle();
         actual![0].Id.Should().Be("AsyncFixer");
         actual[0].IsUpdate.Should().BeTrue();
@@ -165,6 +192,7 @@ public sealed class PackageItemParserTests
     [Fact]
     public void Parse_ReadsVersionOverrideAndIsImplicitlyDefined()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -174,8 +202,10 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().HaveCount(2);
         actual![0].VersionOverride.Should().Be("1.6.0");
         actual[1].IsImplicitlyDefined.Should().BeTrue();
@@ -184,6 +214,7 @@ public sealed class PackageItemParserTests
     [Fact]
     public void Parse_ReportsLineNumberOfElement()
     {
+        // Arrange
         const string content = """
             <Project>
               <ItemGroup>
@@ -192,16 +223,20 @@ public sealed class PackageItemParserTests
             </Project>
             """;
 
+        // Act
         var actual = PackageItemParser.Parse(content);
 
+        // Assert
         actual.Should().ContainSingle().Which.LineNumber.Should().Be(3);
     }
 
     [Fact]
     public void Parse_ReturnsNull_WhenContentIsNotXml()
     {
+        // Act
         var actual = PackageItemParser.Parse("this is not xml");
 
+        // Assert
         actual.Should().BeNull();
     }
 }

@@ -13,32 +13,40 @@ public sealed class BuildArgumentsTests
     [Fact]
     public void BuildAdditionalArguments_ReturnsEmpty_WhenNoPropertiesGiven()
     {
+        // Act
         var actual = TemporarySuppressionHelper.BuildAdditionalArguments([]);
 
+        // Assert
         actual.Should().BeEmpty();
     }
 
     [Fact]
     public void BuildAdditionalArguments_FormatsOnePropertyAsMsBuildSwitch()
     {
+        // Act
         var actual = TemporarySuppressionHelper.BuildAdditionalArguments(["SkipObfuscation=true"]);
 
+        // Assert
         actual.Should().Be("-p:SkipObfuscation=true");
     }
 
     [Fact]
     public void BuildAdditionalArguments_FormatsSeveralPropertiesSpaceSeparated()
     {
+        // Act
         var actual = TemporarySuppressionHelper.BuildAdditionalArguments(["SkipObfuscation=true", "SkipSigning=true"]);
 
+        // Assert
         actual.Should().Be("-p:SkipObfuscation=true -p:SkipSigning=true");
     }
 
     [Fact]
     public void BuildAdditionalArguments_QuotesValuesContainingSpaces()
     {
+        // Act
         var actual = TemporarySuppressionHelper.BuildAdditionalArguments(["OutputPath=C:\\my builds\\out"]);
 
+        // Assert
         actual.Should().Be("-p:\"OutputPath=C:\\my builds\\out\"");
     }
 
@@ -49,17 +57,21 @@ public sealed class BuildArgumentsTests
     public void BuildAdditionalArguments_SkipsEntriesThatAreNotNameValuePairs(
         string property)
     {
+        // Act
         var actual = TemporarySuppressionHelper.BuildAdditionalArguments([property]);
 
+        // Assert
         actual.Should().BeEmpty();
     }
 
     [Fact]
     public void BuildAdditionalArguments_KeepsValuesContainingAnEqualsSign()
     {
+        // Act
         // A base64 or connection-string value can legitimately contain '='.
         var actual = TemporarySuppressionHelper.BuildAdditionalArguments(["Token=abc=="]);
 
+        // Assert
         actual.Should().Be("-p:Token=abc==");
     }
 
@@ -73,6 +85,7 @@ public sealed class BuildArgumentsTests
         string configuration,
         bool expected)
     {
+        // Act + Assert
         // Release stays the default, so existing behaviour is preserved when nothing is passed.
         TemporarySuppressionHelper.IsReleaseConfiguration(configuration).Should().Be(expected);
     }

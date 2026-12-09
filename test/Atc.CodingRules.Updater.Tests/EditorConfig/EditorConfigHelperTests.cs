@@ -159,12 +159,14 @@ public sealed class EditorConfigHelperTests
     [Fact]
     public void HandleFile_DryRun_DoesNotCreateFile_WhenLocalAbsent()
     {
+        // Arrange
         using var logger = testOutput.BuildLogger();
         var outputFile = PrepareOutputFile("dry-run-create.editorconfig");
 
         var contentGit = GetContentFromTestFile("Git_DotNet6_Root_1c.txt");
         var contentFile = string.Empty;
 
+        // Act
         EditorConfigHelper.HandleFile(
             logger,
             "log-area",
@@ -174,6 +176,7 @@ public sealed class EditorConfigHelperTests
             outputFile,
             dryRun: true);
 
+        // Assert
         outputFile.Refresh();
         outputFile.Exists.Should().BeFalse();
         logger.Entries

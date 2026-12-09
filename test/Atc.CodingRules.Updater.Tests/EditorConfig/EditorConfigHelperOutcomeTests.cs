@@ -25,38 +25,47 @@ public sealed class EditorConfigHelperOutcomeTests
     [Fact]
     public void HandleFile_ReturnsSkipped_WhenUpstreamContentIsEmpty()
     {
+        // Act
         var actual = Execute(contentGit: string.Empty, contentFile: UpstreamContent, dryRun: false);
 
+        // Assert
         actual.Should().Be(FileUpdateOutcome.Skipped);
     }
 
     [Fact]
     public void HandleFile_ReturnsUnchanged_WhenContentAlreadyMatches()
     {
+        // Act
         var actual = Execute(contentGit: UpstreamContent, contentFile: UpstreamContent, dryRun: false);
 
+        // Assert
         actual.Should().Be(FileUpdateOutcome.Unchanged);
     }
 
     [Fact]
     public void HandleFile_ReturnsCreated_WhenLocalFileIsMissing()
     {
+        // Act
         var actual = Execute(contentGit: UpstreamContent, contentFile: string.Empty, dryRun: false);
 
+        // Assert
         actual.Should().Be(FileUpdateOutcome.Created);
     }
 
     [Fact]
     public void HandleFile_ReturnsCreated_ForDryRunOnMissingLocalFile()
     {
+        // Act
         var actual = Execute(contentGit: UpstreamContent, contentFile: string.Empty, dryRun: true);
 
+        // Assert
         actual.Should().Be(FileUpdateOutcome.Created);
     }
 
     [Fact]
     public void HandleFile_ReturnsUpdated_WhenTheBaseSectionDiffers()
     {
+        // Arrange
         const string localContent = """
             root = true
 
@@ -70,8 +79,10 @@ public sealed class EditorConfigHelperOutcomeTests
             [*.{cs,csx,cake}]
             """;
 
+        // Act
         var actual = Execute(contentGit: UpstreamContent, contentFile: localContent, dryRun: false);
 
+        // Assert
         actual.Should().Be(FileUpdateOutcome.Updated);
     }
 

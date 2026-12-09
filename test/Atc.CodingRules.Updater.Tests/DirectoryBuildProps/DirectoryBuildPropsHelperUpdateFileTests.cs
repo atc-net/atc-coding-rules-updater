@@ -30,9 +30,11 @@ public sealed class DirectoryBuildPropsHelperUpdateFileTests
     [Fact]
     public void UpdateFile_DoesNotRewriteFile_WhenContentIsUnchanged()
     {
+        // Arrange
         var file = PrepareFile(nameof(UpdateFile_DoesNotRewriteFile_WhenContentIsUnchanged));
         using var logger = testOutput.BuildLogger();
 
+        // Act
         DirectoryBuildPropsHelper.UpdateFile(
             logger,
             file,
@@ -40,15 +42,18 @@ public sealed class DirectoryBuildPropsHelperUpdateFileTests
             "log-description-part",
             useLatestMinorNugetVersion: false);
 
+        // Assert
         File.GetLastWriteTimeUtc(file.FullName).Should().Be(KnownWriteTime);
     }
 
     [Fact]
     public void UpdateFile_ReportsNothingToUpdate_WhenContentIsUnchanged()
     {
+        // Arrange
         var file = PrepareFile(nameof(UpdateFile_ReportsNothingToUpdate_WhenContentIsUnchanged));
         using var logger = testOutput.BuildLogger();
 
+        // Act
         DirectoryBuildPropsHelper.UpdateFile(
             logger,
             file,
@@ -56,6 +61,7 @@ public sealed class DirectoryBuildPropsHelperUpdateFileTests
             "log-description-part",
             useLatestMinorNugetVersion: false);
 
+        // Assert
         logger.Entries
             .Should().Contain(x => x.Message.Contains("nothing to update", StringComparison.Ordinal));
     }

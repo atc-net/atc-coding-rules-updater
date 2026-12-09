@@ -16,10 +16,12 @@ public sealed class CpmMigrationExecutorIntegrationTests
     [Fact]
     public async Task IsWorkingTreeClean_TracksGitState()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         var environment = new DotnetCpmMigrationEnvironment();
         var cancellationToken = TestContext.Current.CancellationToken;
 
+        // Act + Assert
         (await environment.IsWorkingTreeCleanAsync(workspace.Root, cancellationToken)).Should().BeNull();
 
         workspace.WriteFile("README.md", "x");
@@ -33,12 +35,15 @@ public sealed class CpmMigrationExecutorIntegrationTests
     [Fact]
     public async Task Restore_CapturesResolvedPackagesPerProject()
     {
+        // Arrange
         using var workspace = new TestWorkspace();
         workspace.WriteFile("src/A/A.csproj", Project("Newtonsoft.Json", "13.0.3"));
         var environment = new DotnetCpmMigrationEnvironment();
 
+        // Act
         var actual = await environment.RestoreAsync(workspace.Root, "src/A/A.csproj", "Release", TestContext.Current.CancellationToken);
 
+        // Assert
         actual.ExitCode.Should().Be(0);
         actual.Packages.Should().ContainKey("src/A/obj/project.assets.json")
             .WhoseValue.Should().Contain("net10.0|Newtonsoft.Json/13.0.3");
@@ -47,10 +52,13 @@ public sealed class CpmMigrationExecutorIntegrationTests
     [Fact]
     public async Task Migrate_ConvertsARealRepository_AndPreservesWhatRestores()
     {
+        // Arrange
         using var workspace = await CreateRepository();
 
+        // Act
         var actual = await Migrate(workspace, new CpmMigrationOptions { RestoreTarget = "App.slnx" });
 
+        // Assert
         testOutput.WriteLine(string.Join(Environment.NewLine, actual.Differences));
         actual.Outcome.Should().Be(CpmMigrationOutcome.Migrated);
         workspace.ReadFile("src/B/B.csproj").Should().Contain("VersionOverride=\"13.0.1\"");
@@ -65,11 +73,14 @@ public sealed class CpmMigrationExecutorIntegrationTests
     [Fact]
     public async Task Migrate_RollsBack_WhenAProjectWouldGainGlobalAnalyzers()
     {
+        // Arrange
         using var workspace = await CreateRepository(withIsolatedProject: true);
         var before = SnapshotFiles(workspace);
 
+        // Act
         var actual = await Migrate(workspace, new CpmMigrationOptions { RestoreTarget = "App.slnx" });
 
+        // Assert
         testOutput.WriteLine(string.Join(Environment.NewLine, actual.Differences));
         actual.Outcome.Should().Be(CpmMigrationOutcome.RolledBack);
         actual.Differences.Should().Contain(x => x.Contains("Isolated", StringComparison.Ordinal) && x.Contains("gained", StringComparison.Ordinal));
@@ -80,13 +91,16 @@ public sealed class CpmMigrationExecutorIntegrationTests
     [Fact]
     public async Task Migrate_Blocks_WhenAProjectIsOutsideTheRestoredSolution()
     {
+        // Arrange
         using var workspace = await CreateRepository();
         workspace.WriteFile("tools/Script/Script.csproj", Project("Newtonsoft.Json", "13.0.3"));
         await Git(workspace, "add", "-A");
         await Git(workspace, "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "script");
 
+        // Act
         var actual = await Migrate(workspace, new CpmMigrationOptions { RestoreTarget = "App.slnx" });
 
+        // Assert
         actual.Outcome.Should().Be(CpmMigrationOutcome.Blocked);
         actual.Plan.Blockers.Should().ContainSingle(x => x.Code == "ProjectNotCoveredByRestore");
         workspace.FileExists("Directory.Packages.props").Should().BeFalse();

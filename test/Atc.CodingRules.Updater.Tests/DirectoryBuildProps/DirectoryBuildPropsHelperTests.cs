@@ -14,19 +14,23 @@ public sealed class DirectoryBuildPropsHelperTests
     [Fact]
     public void HasFileInsertPlaceholderElement_ReturnsFalse_WhenFileMissing()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(HasFileInsertPlaceholderElement_ReturnsFalse_WhenFileMissing));
 
+        // Act
         var result = DirectoryBuildPropsHelper.HasFileInsertPlaceholderElement(
             directory,
             elementName: "OrganizationName",
             elementValue: "insert organization name here");
 
+        // Assert
         result.Should().BeFalse();
     }
 
     [Fact]
     public void HasFileInsertPlaceholderElement_ReturnsTrue_WhenPlaceholderPresent()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(HasFileInsertPlaceholderElement_ReturnsTrue_WhenPlaceholderPresent));
         WritePropsFile(
             directory,
@@ -36,17 +40,20 @@ public sealed class DirectoryBuildPropsHelperTests
             "  </PropertyGroup>",
             "</Project>");
 
+        // Act
         var result = DirectoryBuildPropsHelper.HasFileInsertPlaceholderElement(
             directory,
             elementName: "OrganizationName",
             elementValue: "insert organization name here");
 
+        // Assert
         result.Should().BeTrue();
     }
 
     [Fact]
     public void HasFileInsertPlaceholderElement_ReturnsFalse_WhenPlaceholderAlreadyReplaced()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(HasFileInsertPlaceholderElement_ReturnsFalse_WhenPlaceholderAlreadyReplaced));
         WritePropsFile(
             directory,
@@ -56,17 +63,20 @@ public sealed class DirectoryBuildPropsHelperTests
             "  </PropertyGroup>",
             "</Project>");
 
+        // Act
         var result = DirectoryBuildPropsHelper.HasFileInsertPlaceholderElement(
             directory,
             elementName: "OrganizationName",
             elementValue: "insert organization name here");
 
+        // Assert
         result.Should().BeFalse();
     }
 
     [Fact]
     public void UpdateFileInsertPlaceholderElement_ReplacesPlaceholder_WhenPresent()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(UpdateFileInsertPlaceholderElement_ReplacesPlaceholder_WhenPresent));
         WritePropsFile(
             directory,
@@ -78,6 +88,7 @@ public sealed class DirectoryBuildPropsHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         DirectoryBuildPropsHelper.UpdateFileInsertPlaceholderElement(
             logger,
             directory,
@@ -85,6 +96,7 @@ public sealed class DirectoryBuildPropsHelperTests
             elementValue: "insert repository name here",
             newElementValue: "my-repo");
 
+        // Assert
         var actual = FileHelper.ReadAllText(new FileInfo(Path.Combine(directory.FullName, DirectoryBuildPropsHelper.FileName)));
         actual.Should().Contain("<RepositoryName>my-repo</RepositoryName>");
         actual.Should().NotContain("insert repository name here");
@@ -93,6 +105,7 @@ public sealed class DirectoryBuildPropsHelperTests
     [Fact]
     public void UpdateFileInsertPlaceholderElement_IsNoOp_WhenFileMissing()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(UpdateFileInsertPlaceholderElement_IsNoOp_WhenFileMissing));
         using var logger = testOutput.BuildLogger();
 
@@ -110,6 +123,7 @@ public sealed class DirectoryBuildPropsHelperTests
     [Fact]
     public void UpdateFileInsertPlaceholderElement_IsNoOp_WhenPlaceholderAbsent()
     {
+        // Arrange
         var directory = PrepareSubDirectory(nameof(UpdateFileInsertPlaceholderElement_IsNoOp_WhenPlaceholderAbsent));
         var original = string.Join(
             Environment.NewLine,
@@ -122,6 +136,7 @@ public sealed class DirectoryBuildPropsHelperTests
 
         using var logger = testOutput.BuildLogger();
 
+        // Act
         DirectoryBuildPropsHelper.UpdateFileInsertPlaceholderElement(
             logger,
             directory,
@@ -129,6 +144,7 @@ public sealed class DirectoryBuildPropsHelperTests
             elementValue: "insert organization name here",
             newElementValue: "Beta");
 
+        // Assert
         var actual = File.ReadAllText(Path.Combine(directory.FullName, DirectoryBuildPropsHelper.FileName));
         actual.Should().Be(original);
     }

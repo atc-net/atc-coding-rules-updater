@@ -13,24 +13,30 @@ public sealed class RunCommandTests
     [Fact]
     public void GetBuildFile_ReturnsNull_WhenBuildFileNotSet()
     {
+        // Act
         var actual = RunCommand.GetBuildFile(CreateSettings(buildFile: null), ProjectPath);
 
+        // Assert
         actual.Should().BeNull();
     }
 
     [Fact]
     public void GetBuildFile_ReturnsNull_WhenBuildFileIsEmpty()
     {
+        // Act
         var actual = RunCommand.GetBuildFile(CreateSettings(string.Empty), ProjectPath);
 
+        // Assert
         actual.Should().BeNull();
     }
 
     [Fact]
     public void GetBuildFile_ResolvesRelativeFileNameAgainstProjectPath()
     {
+        // Act
         var actual = RunCommand.GetBuildFile(CreateSettings("My.sln"), ProjectPath);
 
+        // Assert
         actual.Should().NotBeNull();
         actual.FullName.Should().Be(Path.Combine(ProjectPath.FullName, "My.sln"));
     }
@@ -38,8 +44,10 @@ public sealed class RunCommandTests
     [Fact]
     public void GetBuildFile_ResolvesRelativeSubPathAgainstProjectPath()
     {
+        // Act
         var actual = RunCommand.GetBuildFile(CreateSettings(Path.Combine("src", "My.csproj")), ProjectPath);
 
+        // Assert
         actual.Should().NotBeNull();
         actual.FullName.Should().Be(Path.Combine(ProjectPath.FullName, "src", "My.csproj"));
     }
@@ -47,10 +55,13 @@ public sealed class RunCommandTests
     [Fact]
     public void GetBuildFile_KeepsAbsolutePathUnchanged()
     {
+        // Arrange
         var absolute = Path.Combine(Path.GetTempPath(), "elsewhere", "Other.sln");
 
+        // Act
         var actual = RunCommand.GetBuildFile(CreateSettings(absolute), ProjectPath);
 
+        // Assert
         actual.Should().NotBeNull();
         actual.FullName.Should().Be(absolute);
     }
@@ -58,14 +69,17 @@ public sealed class RunCommandTests
     [Fact]
     public async Task ExecuteInternalAsync_ReturnsFailure_WhenProjectPathDoesNotExist()
     {
+        // Arrange
         var command = new RunCommand(NullLogger<RunCommand>.Instance);
         var settings = new RunCommandSettings
         {
             ProjectPath = Path.Combine(Path.GetTempPath(), "atc-coding-rules-updater-does-not-exist"),
         };
 
+        // Act
         var actual = await command.ExecuteInternalAsync(settings, CancellationToken.None);
 
+        // Assert
         actual.Should().Be(ConsoleExitStatusCodes.Failure);
     }
 
