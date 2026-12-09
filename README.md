@@ -181,6 +181,9 @@ atc-coding-rules-updater run -p . --dry-run --fail-on-changes
 Reported-but-not-applied drift does **not** trip it. Drift is never applied by the tool, so a
 re-run would not resolve it and failing on it would leave the build permanently red.
 
+Errors and invalid arguments return `1` too. To tell them apart, add `--json`: `HasChanges` is `true`
+when files would be created or updated.
+
 ##### Machine-readable output
 
 `--json` writes a single JSON document to stdout and nothing else (no banner and no update check),
