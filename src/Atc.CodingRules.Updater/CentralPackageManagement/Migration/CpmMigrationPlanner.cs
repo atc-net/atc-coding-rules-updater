@@ -44,6 +44,7 @@ public static class CpmMigrationPlanner
         }
 
         var blockers = new List<CpmMigrationBlocker>();
+
         if (context.HasPackagesPropsWithoutFlag)
         {
             blockers.Add(new CpmMigrationBlocker(
@@ -58,6 +59,7 @@ public static class CpmMigrationPlanner
         var migratable = ClassifyReferences(references, blockers);
 
         var centralVersions = ResolveCentralVersions(migratable, blockers);
+
         if (blockers.Count > 0)
         {
             return new CpmMigrationPlan { Blockers = blockers };
@@ -166,6 +168,7 @@ public static class CpmMigrationPlanner
         List<CpmMigrationBlocker> blockers)
     {
         var migratable = new List<(FileInfo File, PackageItem Item)>();
+
         foreach (var (file, item) in references)
         {
             var blocker = item switch
@@ -208,10 +211,12 @@ public static class CpmMigrationPlanner
         List<CpmMigrationBlocker> blockers)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var group in migratable.GroupBy(x => x.Item.Id, StringComparer.OrdinalIgnoreCase))
         {
             var versions = group.Select(x => x.Item.Version!).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var highest = versions[0];
+
             foreach (var version in versions.Skip(1))
             {
                 var comparison = CompareVersions(version, highest);
@@ -245,6 +250,7 @@ public static class CpmMigrationPlanner
         List<(FileInfo File, PackageItem Item)> migratable)
     {
         var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         if (!CentralPackageManagementHelper.SupportsGlobalPackageReference(projectPath))
         {
             return result;
@@ -374,6 +380,7 @@ public static class CpmMigrationPlanner
         }
 
         sb.Append(newLine).Append("  <ItemGroup Label=\"").Append(label).Append("\">").Append(newLine);
+
         foreach (var package in items)
         {
             sb.Append("    <")

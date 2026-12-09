@@ -3,7 +3,7 @@ namespace Atc.CodingRules.Updater.CLI.Commands;
 public class AnalyzerProvidersCollectCommand(ILogger<AnalyzerProvidersCollectCommand> logger)
     : AsyncCommand<AnalyzerProvidersCollectCommandSettings>
 {
-    protected override Task<int> ExecuteAsync(
+    public override Task<int> ExecuteAsync(
         CommandContext context,
         AnalyzerProvidersCollectCommandSettings settings,
         CancellationToken cancellationToken)
@@ -30,6 +30,7 @@ public class AnalyzerProvidersCollectCommand(ILogger<AnalyzerProvidersCollectCom
         var excludeProviders = SplitProviderList(settings.ExcludeProviders);
 
         Collection<AnalyzerProviderBaseRuleData> result;
+
         try
         {
             if (!jsonOutput)

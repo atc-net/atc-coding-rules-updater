@@ -46,6 +46,7 @@ public static class OptionsHelper
         }
 
         var options = CreateDefaultOptions(projectPath);
+
         if (settings.ProjectTarget.IsSet)
         {
             options.ProjectTarget = settings.ProjectTarget.Value;

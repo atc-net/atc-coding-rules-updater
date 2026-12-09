@@ -2,7 +2,7 @@ namespace Atc.CodingRules.Updater.CLI.Commands;
 
 public class AnalyzerProvidersCacheCleanupCommand(ILogger<AnalyzerProvidersCacheCleanupCommand> logger) : Command
 {
-    protected override int Execute(
+    public override int Execute(
         CommandContext context,
         CancellationToken cancellationToken)
     {

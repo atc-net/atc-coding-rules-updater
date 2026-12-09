@@ -45,6 +45,7 @@ public class XunitProvider : AnalyzerProviderBase
         }
 
         var articleTableRows = new List<HtmlNode>();
+
         foreach (var table in tables)
         {
             var rows = table.SelectNodes(".//tr");

@@ -9,6 +9,7 @@ public static class StringArrayExtensions
         ArgumentNullException.ThrowIfNull(values);
 
         var data = new Collection<KeyValueItem>();
+
         if (values.Length == 0)
         {
             return data;
@@ -35,6 +36,7 @@ public static class StringArrayExtensions
         this string[] values)
     {
         var data = new Collection<KeyValueItem>();
+
         foreach (var item in GetKeyValues(values)
                      .Where(x => x.Key.StartsWith("dotnet_diagnostic.", StringComparison.Ordinal) &&
                                  x.Key.Contains(".severity", StringComparison.Ordinal)))

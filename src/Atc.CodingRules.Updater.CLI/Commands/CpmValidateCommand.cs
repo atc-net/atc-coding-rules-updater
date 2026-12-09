@@ -6,7 +6,7 @@ namespace Atc.CodingRules.Updater.CLI.Commands;
 /// </summary>
 public class CpmValidateCommand(ILogger<CpmValidateCommand> logger) : AsyncCommand<CpmCommandSettings>
 {
-    protected override Task<int> ExecuteAsync(
+    public override Task<int> ExecuteAsync(
         CommandContext context,
         CpmCommandSettings settings,
         CancellationToken cancellationToken)

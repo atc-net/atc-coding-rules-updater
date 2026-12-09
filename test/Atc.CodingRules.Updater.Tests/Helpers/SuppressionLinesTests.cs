@@ -69,6 +69,7 @@ public sealed class SuppressionLinesTests
         params string[] codes)
     {
         var data = new AnalyzerProviderBaseRuleData(name);
+
         foreach (var code in codes)
         {
             data.Rules.Add(new AnalyzerProviders.Models.Rule(code, $"Title for {code}", link: string.Empty));

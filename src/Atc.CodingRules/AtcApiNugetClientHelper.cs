@@ -19,6 +19,7 @@ public static class AtcApiNugetClientHelper
         bool forceRefresh)
     {
         var query = $"?packageId={Uri.EscapeDataString(packageId)}";
+
         if (forceRefresh)
         {
             query += "&invalidateCache=true";

@@ -10,7 +10,7 @@ namespace Atc.CodingRules.Updater.CLI.Commands;
 /// </remarks>
 public class CpmMigrateCommand(ILogger<CpmMigrateCommand> logger) : AsyncCommand<CpmMigrateCommandSettings>
 {
-    protected override Task<int> ExecuteAsync(
+    public override Task<int> ExecuteAsync(
         CommandContext context,
         CpmMigrateCommandSettings settings,
         CancellationToken cancellationToken)

@@ -70,6 +70,7 @@ public sealed class RetryHelperTests
             () =>
             {
                 attempts++;
+
                 if (attempts < 2)
                 {
                     throw new InvalidOperationException("transient");

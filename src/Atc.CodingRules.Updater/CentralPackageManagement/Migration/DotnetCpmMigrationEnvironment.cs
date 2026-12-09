@@ -36,6 +36,7 @@ public sealed class DotnetCpmMigrationEnvironment : ICpmMigrationEnvironment
         ArgumentNullException.ThrowIfNull(projectPath);
 
         var arguments = new List<string> { "restore" };
+
         if (!string.IsNullOrEmpty(restoreTarget))
         {
             arguments.Add(restoreTarget);

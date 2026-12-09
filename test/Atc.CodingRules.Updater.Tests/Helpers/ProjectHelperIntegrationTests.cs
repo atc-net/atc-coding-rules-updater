@@ -71,6 +71,7 @@ public sealed class ProjectHelperIntegrationTests
 
         cpmRestore.Output.Should().NotContain("NU1008").And.NotContain("NU1010");
         RestoreErrors(cpmRestore.Output).Should().BeSubsetOf(RestoreErrors(nonCpmRestore.Output));
+
         if (nonCpmRestore.ExitCode == 0)
         {
             cpmRestore.ExitCode.Should().Be(0);

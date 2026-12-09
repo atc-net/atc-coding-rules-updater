@@ -21,6 +21,7 @@ public static class RetryHelper
         ArgumentNullException.ThrowIfNull(action);
 
         var attempts = 0;
+
         while (true)
         {
             try
@@ -67,6 +68,7 @@ public static class RetryHelper
         ArgumentNullException.ThrowIfNull(isValid);
 
         var attempts = 0;
+
         while (true)
         {
             attempts++;

@@ -4,7 +4,7 @@ namespace Atc.CodingRules.Updater.CLI.Commands;
 [SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "OK.")]
 public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSettings>
 {
-    protected override Task<int> ExecuteAsync(
+    public override Task<int> ExecuteAsync(
         CommandContext context,
         RunCommandSettings settings,
         CancellationToken cancellationToken)
@@ -47,6 +47,7 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
         ILogger runLogger = jsonOutput ? NullLogger.Instance : logger;
 
         RunSummary summary;
+
         try
         {
             if (!jsonOutput)
@@ -132,6 +133,7 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
             }
 
             string value;
+
             if (flag is not null && flag.IsSet)
             {
                 value = flag.Value;
@@ -248,6 +250,7 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
         RunCommandSettings settings)
     {
         var temporarySuppressionsPath = string.Empty;
+
         if (settings.TemporarySuppressionsPath is not null && settings.TemporarySuppressionsPath.IsSet)
         {
             temporarySuppressionsPath = settings.TemporarySuppressionsPath.Value;
@@ -263,6 +266,7 @@ public class RunCommand(ILogger<RunCommand> logger) : AsyncCommand<RunCommandSet
         DirectoryInfo projectPath)
     {
         var buildFile = string.Empty;
+
         if (settings.BuildFile is not null && settings.BuildFile.IsSet)
         {
             buildFile = settings.BuildFile.Value;

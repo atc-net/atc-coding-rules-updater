@@ -35,6 +35,7 @@ public class Rule
         get
         {
             var s = string.Empty;
+
             if (!string.IsNullOrEmpty(Title))
             {
                 s += $" - {Title}";

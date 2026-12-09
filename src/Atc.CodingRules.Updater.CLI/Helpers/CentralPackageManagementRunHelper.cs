@@ -80,6 +80,7 @@ public static class CentralPackageManagementRunHelper
         IReadOnlyCollection<string> ownedPackageIds)
     {
         Func<string, Version?>? resolveLatestVersion = null;
+
         if (options.UseLatestMinorNugetVersion)
         {
             AtcApiNugetClientHelper.Prefetch(logger, ownedPackageIds, options.ForceNugetRefresh, CancellationToken.None);

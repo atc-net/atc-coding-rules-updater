@@ -61,6 +61,7 @@ public static class CpmContentTransformer
             .ToList();
 
         var analyzersSkipped = false;
+
         if (analyzers.Count > 0)
         {
             if (supportsGlobalPackageReference)
